@@ -2,6 +2,13 @@
 
 All notable changes to the Mindlooms corporate website are documented in this file.
 
+## [2.2.0] — Architecture, Alive (Flagship 3D Experience Upgrade)
+### Changed
+- **Modular 3D Architecture (`src/features/immersive-experiences/`)**: Split scene into `config/` (`lighting-presets.ts`, `camera-presets.ts`, `hotspots.config.ts`), `scene/` (`ArchitecturalMaterials.ts`, `BuildingModel.tsx`, `Landscaping.tsx`, `ArchitecturalLighting.tsx`), `components/` (`ExperienceControls.tsx`, `FloorSelector.tsx`), and `three/ArchScene.tsx`.
+- **PBR Materials & Architectural Detail**: Added procedural `CanvasTexture` bump maps for limestone concrete, natural stone, and animated reflecting-pool water; articulated corner piers, cantilevered floor slabs, bronze mullions, physical glass balcony railings, rooftop pergola crown, glazed arrival lobby, walkways, benches, and warm landscape bollards.
+- **Signature Blueprint Reveal & Multiple Realities**: Added Act 01 wireframe-to-material cross-fade and smooth Day / Golden Hour / Night lighting transitions (`ACESFilmicToneMapping`, soft shadows, dynamic window/bollard illumination).
+- **Interactive Explore & Floor Selection**: Added constrained 360° `OrbitControls` (`enableZoom={false}` to preserve page scroll), 4 interactive floor-level bands, 4 world-space hotspots with camera focus, and Reset.
+
 ## [2.1.0] — Consolidation, Feature Architecture & Handover
 ### Changed
 - **Homepage consolidation**: Streamlined `/` to 7 primary areas (Hero, Society Management SaaS, Immersive 3D Experiences, consolidated Why Mindlooms, compact 3-stage How We Work, Contact + 4-question FAQ, Footer).

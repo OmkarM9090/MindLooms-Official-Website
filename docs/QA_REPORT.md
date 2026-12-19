@@ -13,7 +13,8 @@
 | Contact Validation | `verify-a11y.mjs` | **Passed** | Empty submit focuses `#name` and sets `aria-invalid="true"` |
 | Intro Lifecycle | `verify-a11y.mjs` & `capture-keyframes.mjs` | **Passed** | `data-intro="play"` → `"done"` on first visit, `"skip"` on subsequent navigation |
 | 12-Viewport Overflow & Hero Fit | `verify-viewports.mjs` | **Passed** | `0` horizontal overflow (`320×568` to `1920×1080`); hero CTAs & status strip fit inside `1024×768` through `1920×1080` |
-| Visual QA Screenshots | `tests/qa/capture.mjs` (`desktop` & `mobile`) | **Passed** | `0` console errors on mobile; WebGL `THREE.Clock` deprecation warning from `@react-three/fiber` internals on desktop |
+| Visual QA Screenshots | `tests/qa/capture.mjs` (`desktop` & `mobile`) | **Passed** | `0` console errors on mobile; WebGL `THREE.Clock` / `PCFSoftShadowMap` deprecation warnings from `@react-three/fiber` / Three.js internals on desktop |
+| 3D Experience Modes & Explore | `verify-3d.mjs` (`next start -p 3002`) | **Passed** | `0` pageerrors/console errors across Blueprint reveal, Daylight, Golden Hour, Night, Floor selection, Explore building, and Reset |
 
 ## Blocked / Unverified Checks
 

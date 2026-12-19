@@ -25,6 +25,7 @@
   - `ScrollTrigger.create({ trigger: el, start: "top top", end: "bottom bottom" })` maps scroll progress to the 4 walkthrough steps and vertical copper progress bar. Mobile uses clickable step buttons with no pinning.
 - **Immersive 3D Experiences (`src/features/immersive-experiences/ImmersiveExperience.tsx`, `three/ArchScene.tsx`)**:
   - Uses CSS `position: sticky` inside `lg:motion-safe:h-[290vh]`.
-  - `ScrollTrigger` drives `progress.current` (0..1) and calls `invalidate()` on the R3F `Canvas` (`frameloop="demand"`).
-  - `CameraRig` interpolates along 5 `CatmullRomCurve3` positions/targets (`CAM_POS`, `CAM_TARGET`) with exponential damping and projects 3D `HOTSPOTS` onto DOM buttons.
+  - **Act 01 Blueprint Reveal (0–14% scroll)**: `BuildingModel.tsx` cross-fades a copper wireframe envelope (`wireMatRef`) into solid PBR limestone, bronze, and glass.
+  - **Cinematic Camera & Multiple Realities**: `ScrollTrigger` drives `progress.current` (0..1) and calls `invalidate()` on `frameloop="demand"`. `CameraRig` interpolates along 5 `CatmullRomCurve3` waypoints (`CAM_WAYPOINTS`, `CAM_TARGETS`) and yields to `OrbitControls` (`enableZoom={false}`) when **Explore building** is active, or smoothly focuses on selected `ARCHITECTURAL_HOTSPOTS` / `FLOOR_BANDS`.
+  - **Lighting Interpolation (`ArchitecturalLighting.tsx`)**: Smoothly interpolates sun position, color temperature, sky, fog, exposure (`ACESFilmicToneMapping`), and window/bollard emissive intensity across `day`, `golden`, and `night` modes (and automatically warms toward Golden Hour in Act 04 when in Daylight mode).
   - Adaptive DPR (`[1, 1.5]` dropping to `1` if frames exceed 34ms) and WebGL context-loss fallback to `ArchPoster.tsx`.

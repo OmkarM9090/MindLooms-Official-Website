@@ -3,9 +3,14 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Box, Pause, Play, X } from "lucide-react";
+import { Box, Compass, X } from "lucide-react";
 import { ArchPoster } from "./three/ArchPoster";
-import type { Hotspot, SceneBridge } from "./three/ArchScene";
+import type { CameraFocus, SceneBridge } from "./three/ArchScene";
+import { ExperienceControls } from "./components/ExperienceControls";
+import { FloorSelector } from "./components/FloorSelector";
+import type { FloorBand } from "./config/camera-presets";
+import { ARCHITECTURAL_HOTSPOTS } from "./config/hotspots.config";
+import type { LightingMode } from "./config/lighting-presets";
 import { ButtonLink } from "@/components/ui/Button";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
@@ -14,17 +19,26 @@ import { cn } from "@/lib/cn";
 const ArchScene = dynamic(() => import("./three/ArchScene"), { ssr: false });
 
 const STAGES = [
-  { title: "Exterior reveal", text: "The building appears the way a buyer first imagines it — in context, at dusk, before a single brochure page." },
-  { title: "The approach", text: "The camera moves with intent: from the street to the entrance, the way a real visitor would arrive." },
-  { title: "Amenity exploration", text: "Move through shared spaces — decks, gardens, the clubhouse — and see how they relate to the homes." },
-  { title: "Property information", text: "Hotspots reveal details exactly where they matter. Select one to explore." },
-  { title: "The inquiry", text: "Every journey ends where the business needs it to: a clear, low-friction conversation with the sales team." },
-];
-
-const HOTSPOTS: Array<Hotspot & { title: string; text: string }> = [
-  { id: "deck", position: [-3.2, 1.6, 4.4], title: "Amenity deck", text: "Pool, garden terrace and clubhouse — each linked to plans, photography and booking enquiries." },
-  { id: "tower", position: [-5.5, 9.5, 1.2], title: "Tower A residences", text: "Unit types, areas and availability appear here, connected to your inventory or CRM." },
-  { id: "arrival", position: [5.5, 2.7, 8.2], title: "Arrival & lobby", text: "Where the walkthrough hands over to a clear next step: book a visit or request the brochure." },
+  {
+    title: "The blueprint",
+    text: "Architectural structure emerges from wireframe geometry into limestone, bronze and glass.",
+  },
+  {
+    title: "The arrival",
+    text: "An aerial approach establishes scale, surrounding landscape and the street-level entrance.",
+  },
+  {
+    title: "Amenity exploration",
+    text: "Move through the landscaped podium, reflecting pool and courtyard terraces.",
+  },
+  {
+    title: "Architecture & levels",
+    text: "Select a hotspot or floor level to inspect residences, facade depth and amenities.",
+  },
+  {
+    title: "The signature shot",
+    text: "Golden-hour light settles across the towers, handing over to a low-friction sales inquiry.",
+  },
 ];
 
 function detectCapable(): boolean {
@@ -53,6 +67,10 @@ export function ImmersiveExperience() {
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const [lightingMode, setLightingMode] = useState<LightingMode>("day");
+  const [exploreMode, setExploreMode] = useState(false);
+  const [selectedFloor, setSelectedFloor] = useState<FloorBand | null>(null);
   const [openHotspot, setOpenHotspot] = useState<string | null>(null);
   const [inquiry, setInquiry] = useState<string | null>(null);
   const stageRef = useRef(0);
@@ -108,17 +126,46 @@ export function ImmersiveExperience() {
     invalidate.current = fn;
   }, []);
   const onFail = useCallback(() => setFailed(true), []);
+
+  const hotspot = ARCHITECTURAL_HOTSPOTS.find((h) => h.id === openHotspot) ?? null;
+
+  const cameraFocus: CameraFocus = hotspot
+    ? { position: hotspot.focusPos, target: hotspot.focusTarget }
+    : selectedFloor
+      ? { position: selectedFloor.focusPos, target: selectedFloor.focusTarget }
+      : null;
+
+  const handleSelectHotspot = (id: string) => {
+    setSelectedFloor(null);
+    setOpenHotspot((prev) => (prev === id ? null : id));
+  };
+
+  const handleSelectFloor = (band: FloorBand | null) => {
+    setOpenHotspot(null);
+    setSelectedFloor(band);
+  };
+
+  const handleResetView = () => {
+    setOpenHotspot(null);
+    setSelectedFloor(null);
+    setExploreMode(false);
+    invalidate.current?.();
+  };
+
   const bridge: SceneBridge = {
     progress,
     registerInvalidate,
-    hotspots: HOTSPOTS,
+    hotspots: ARCHITECTURAL_HOTSPOTS,
     hotspotEls,
+    lightingMode,
+    exploreMode,
+    cameraFocus,
+    selectedFloor,
     onReady,
     onFail,
   };
 
-  const hotspot = HOTSPOTS.find((h) => h.id === openHotspot);
-  const showHotspots = live && ready && stage === 3;
+  const showHotspots = live && ready && (stage === 3 || exploreMode || Boolean(openHotspot));
 
   return (
     <section id="experiences" data-theme="dark" aria-labelledby="exp-title" className="relative bg-bg text-fg">
@@ -151,7 +198,13 @@ export function ImmersiveExperience() {
           <div className="relative aspect-[4/3] w-full overflow-hidden border-y border-line bg-bg sm:aspect-[16/9] lg:motion-safe:absolute lg:motion-safe:inset-0 lg:motion-safe:aspect-auto lg:motion-safe:border-0">
             <ArchPoster className="absolute inset-0 h-full w-full" />
             {live && (
-              <div className={cn("absolute inset-0 transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}>
+              <div
+                className={cn(
+                  "absolute inset-0 transition-opacity duration-700",
+                  ready ? "opacity-100" : "opacity-0",
+                  exploreMode ? "cursor-grab active:cursor-grabbing" : "pointer-events-none",
+                )}
+              >
                 <ArchScene bridge={bridge} />
               </div>
             )}
@@ -159,7 +212,7 @@ export function ImmersiveExperience() {
             {/* Hotspots — real buttons, positioned each frame from 3D coordinates */}
             {live && (
               <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                {HOTSPOTS.map((h, i) => (
+                {ARCHITECTURAL_HOTSPOTS.map((h, i) => (
                   <button
                     key={h.id}
                     ref={(el) => {
@@ -170,55 +223,71 @@ export function ImmersiveExperience() {
                     aria-hidden={!showHotspots}
                     aria-label={`${h.title} — show details`}
                     aria-expanded={openHotspot === h.id}
-                    onClick={() => setOpenHotspot(openHotspot === h.id ? null : h.id)}
+                    onClick={() => handleSelectHotspot(h.id)}
                     className={cn(
                       "absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-bg/80 transition-opacity duration-500",
                       showHotspots ? "pointer-events-auto opacity-100 data-[front='0']:opacity-0" : "opacity-0",
                     )}
                   >
-                    <span className={cn("block h-2.5 w-2.5 rounded-full", openHotspot === h.id ? "bg-white" : "bg-copper-soft")} />
+                    <span
+                      className={cn(
+                        "block h-2.5 w-2.5 rounded-full transition-colors",
+                        openHotspot === h.id ? "bg-white" : "bg-copper-soft",
+                      )}
+                    />
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Controls — pause or exit at any time */}
-            <div className="absolute right-4 top-4 z-20 flex items-center gap-2 lg:right-8 lg:top-24">
-              {capable && !failed && (
-                <button
-                  type="button"
-                  onClick={() => setPaused((p) => !p)}
-                  aria-pressed={paused}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-line bg-bg/90 px-3.5 text-[0.875rem] font-medium text-fg transition-colors hover:bg-surface-2"
-                >
-                  {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-                  {paused ? "Resume 3D" : "Pause 3D"}
-                </button>
-              )}
-              <a
-                href="#why"
-                className="hidden min-h-11 items-center rounded-sm border border-line bg-bg/90 px-3.5 text-[0.875rem] font-medium text-fg transition-colors hover:bg-surface-2 lg:motion-safe:inline-flex"
-              >
-                Skip section
-              </a>
+            {/* Top controls: Multiple Realities, Explore, Reset, Pause, Skip */}
+            <div className="absolute right-4 top-4 z-20 lg:right-8 lg:top-24">
+              <ExperienceControls
+                lightingMode={lightingMode}
+                onLightingChange={setLightingMode}
+                exploreMode={exploreMode}
+                onToggleExplore={() => setExploreMode((e) => !e)}
+                hasFocus={Boolean(cameraFocus)}
+                onResetView={handleResetView}
+                paused={paused}
+                onTogglePause={() => setPaused((p) => !p)}
+                canWebgl={capable && !failed}
+              />
             </div>
 
-            <p className="mono-label absolute left-4 top-4 z-20 flex items-center gap-2 rounded-xs bg-bg/90 px-2.5 py-1.5 text-muted lg:left-8 lg:top-24">
-              <Box size={14} aria-hidden="true" />
-              Concept showcase · fictional development
-            </p>
+            {/* Concept label + Explore hint */}
+            <div className="absolute left-4 top-4 z-20 flex flex-col gap-2 lg:left-8 lg:top-24">
+              <p className="mono-label flex items-center gap-2 rounded-xs bg-bg/90 px-2.5 py-1.5 text-muted backdrop-blur-sm">
+                <Box size={14} aria-hidden="true" />
+                Concept showcase · fictional development
+              </p>
+              {exploreMode && live && (
+                <p className="mono-label inline-flex items-center gap-2 rounded-xs border border-copper-soft/50 bg-bg/90 px-2.5 py-1.5 text-fg">
+                  <Compass size={13} className="text-copper-soft" aria-hidden="true" />
+                  Drag to orbit 360° · scroll stays free
+                </p>
+              )}
+              {live && ready && (
+                <div className="mt-1">
+                  <FloorSelector selectedFloor={selectedFloor} onSelectFloor={handleSelectFloor} />
+                </div>
+              )}
+            </div>
 
-            {/* Info card: hotspot details / conversion step */}
-            {(hotspot || (stage === 4 && live)) && (
+            {/* Info card: hotspot details, selected floor level, or stage-4 conversion */}
+            {(hotspot || selectedFloor || (stage === 4 && live)) && (
               <div
                 role="region"
-                aria-label={hotspot ? hotspot.title : "Concept inquiry panel"}
-                className="absolute bottom-4 right-4 z-20 hidden w-[min(22rem,calc(100%-2rem))] rounded-md border border-line bg-surface p-5 shadow-float lg:block"
+                aria-label={hotspot ? hotspot.title : selectedFloor ? selectedFloor.label : "Concept inquiry panel"}
+                className="absolute bottom-4 right-4 z-20 hidden w-[min(23rem,calc(100%-2rem))] rounded-md border border-line bg-surface p-5 shadow-float lg:block"
               >
                 {hotspot ? (
                   <>
                     <div className="flex items-start justify-between gap-3">
-                      <p className="font-display text-h4 font-semibold">{hotspot.title}</p>
+                      <div>
+                        <p className="mono-label text-accent">{hotspot.tag}</p>
+                        <p className="mt-1 font-display text-h4 font-semibold">{hotspot.title}</p>
+                      </div>
                       <button
                         type="button"
                         aria-label="Close details"
@@ -228,7 +297,25 @@ export function ImmersiveExperience() {
                         <X size={18} aria-hidden="true" />
                       </button>
                     </div>
-                    <p className="mt-1 text-[0.9375rem] text-muted">{hotspot.text}</p>
+                    <p className="mt-2 text-[0.9375rem] text-muted">{hotspot.text}</p>
+                  </>
+                ) : selectedFloor ? (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="mono-label text-accent">{selectedFloor.levelRange} · Concept</p>
+                        <p className="mt-1 font-display text-h4 font-semibold">{selectedFloor.label}</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Clear level selection"
+                        onClick={() => setSelectedFloor(null)}
+                        className="-mr-2 -mt-2 inline-flex h-11 w-11 items-center justify-center rounded-sm hover:bg-surface-2"
+                      >
+                        <X size={18} aria-hidden="true" />
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[0.9375rem] text-muted">{selectedFloor.summary}</p>
                   </>
                 ) : (
                   <>
@@ -262,7 +349,7 @@ export function ImmersiveExperience() {
 
           {/* Stage narrative — a plain ordered list on mobile/static; an animated caption on the pinned desktop stage */}
           <div className="wrap pointer-events-none relative z-10 pb-14 pt-10 lg:motion-safe:absolute lg:motion-safe:inset-x-0 lg:motion-safe:bottom-0 lg:motion-safe:pb-10 lg:motion-safe:pt-0">
-            <ol className="pointer-events-auto grid gap-0 lg:motion-safe:relative lg:motion-safe:block lg:motion-safe:max-w-md lg:motion-safe:h-44 lg:motion-safe:rounded-md lg:motion-safe:border lg:motion-safe:border-line lg:motion-safe:bg-bg/85 lg:motion-safe:p-6">
+            <ol className="pointer-events-auto grid gap-0 lg:motion-safe:relative lg:motion-safe:block lg:motion-safe:h-44 lg:motion-safe:max-w-md lg:motion-safe:rounded-md lg:motion-safe:border lg:motion-safe:border-line lg:motion-safe:bg-bg/85 lg:motion-safe:p-6">
               {STAGES.map((s, i) => (
                 <li
                   key={s.title}
