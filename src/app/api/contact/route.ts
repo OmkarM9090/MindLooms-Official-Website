@@ -17,13 +17,34 @@ function clientIp(req: Request) {
   return (fwd?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "unknown").trim();
 }
 
+function isTrustedOrigin(req: Request): boolean {
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return false;
+
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // Non-browser / same-origin clients without Origin header
+
+  const host = req.headers.get("host");
+  if (!host) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.host === host;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * POST /api/contact
- * Defences: JSON-only (cross-site forms cannot send it without a CORS preflight, which is not enabled),
+ * Defences: Same-origin / Fetch-Metadata check, JSON-only (cross-site forms cannot send it),
  * size cap, schema validation, honeypot, minimum fill time, per-IP rate limit, duplicate-submission guard.
  * Personal data is never logged.
  */
 export async function POST(req: Request) {
+  if (!isTrustedOrigin(req)) {
+    return json({ ok: false, error: "Forbidden request origin." }, 403);
+  }
+
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
     return json({ ok: false, error: "Unsupported request." }, 415);
   }

@@ -2,6 +2,17 @@
 
 All notable changes to the Mindlooms corporate website are documented in this file.
 
+## [2.2.1] — Pre-Deployment Security, Performance & QA Audit
+### Added
+- Cross-origin / Fetch-Metadata protection (`isTrustedOrigin`) in `src/app/api/contact/route.ts` (`403` on untrusted `cross-site` POSTs).
+- `docs/PERFORMANCE_REPORT.md`, `docs/SECURITY_AUDIT.md`, and `docs/PRE_DEPLOYMENT_CHECKLIST.md`.
+
+### Verified
+- 18-viewport responsive matrix (`320×568`–`2560×1440` + `844×390` landscape): 0 horizontal overflow.
+- Autocannon 4-stage HTTP load test (`4,081/4,081` HTTP 200, 0 errors/timeouts).
+- Lighthouse Desktop (`97/100/100/100`) & Mobile (`80/100/100/100`).
+- `npm audit --omit=dev`: 0 production vulnerabilities.
+
 ## [2.2.0] — Architecture, Alive (Flagship 3D Experience Upgrade)
 ### Changed
 - **Modular 3D Architecture (`src/features/immersive-experiences/`)**: Split scene into `config/` (`lighting-presets.ts`, `camera-presets.ts`, `hotspots.config.ts`), `scene/` (`ArchitecturalMaterials.ts`, `BuildingModel.tsx`, `Landscaping.tsx`, `ArchitecturalLighting.tsx`), `components/` (`ExperienceControls.tsx`, `FloorSelector.tsx`), and `three/ArchScene.tsx`.

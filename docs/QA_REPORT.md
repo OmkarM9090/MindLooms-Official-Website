@@ -15,6 +15,10 @@
 | 12-Viewport Overflow & Hero Fit | `verify-viewports.mjs` | **Passed** | `0` horizontal overflow (`320×568` to `1920×1080`); hero CTAs & status strip fit inside `1024×768` through `1920×1080` |
 | Visual QA Screenshots | `tests/qa/capture.mjs` (`desktop` & `mobile`) | **Passed** | `0` console errors on mobile; WebGL `THREE.Clock` / `PCFSoftShadowMap` deprecation warnings from `@react-three/fiber` / Three.js internals on desktop |
 | 3D Experience Modes & Explore | `verify-3d.mjs` (`next start -p 3002`) | **Passed** | `0` pageerrors/console errors across Blueprint reveal, Daylight, Golden Hour, Night, Floor selection, Explore building, and Reset |
+| 18-Viewport Matrix & API Security | `verify-matrix.mjs` (`next start -p 3002`) | **Passed** | `0` overflow across 18 viewports (`320×568`–`2560×1440` + `844×390` landscape); `403`/`415`/`413`/`400`/`422`/`405` API defences verified |
+| Lighthouse Audits | `lighthouse 13.9.1` (`test-results/lighthouse-*.json`) | **Passed** | Desktop: `97` Perf / `100` A11y / `100` BP / `100` SEO (`LCP 1.0s`, `CLS 0`). Mobile: `80` Perf / `100` A11y / `100` BP / `100` SEO (`LCP 4.4s` due to 1.56s first-visit intro, `CLS 0`) |
+| Autocannon HTTP Load Test | `autocannon 9.0.0` (`test-results/autocannon-stage*.json`) | **Passed** | 4 stages (`5` to `100 req/s`): `4,081/4,081` HTTP 200, `0` errors/timeouts; Stage 03 (`50 req/s`) `p50=90ms`, `p99=225ms` |
+| Production Dependency Audit | `npm audit --omit=dev` | **Passed** | `0` production vulnerabilities (`4` moderate dev-only in `drizzle-kit` transitive `esbuild`) |
 
 ## Blocked / Unverified Checks
 
