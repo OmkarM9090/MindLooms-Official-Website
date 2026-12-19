@@ -4,11 +4,25 @@ import AxeBuilder from "@axe-core/playwright";
 const routes = ["/products", "/products/society-management", "/experiences", "/about", "/contact", "/privacy"];
 
 test.describe("core experience", () => {
-  test("home communicates the core message and exposes a skip link", async ({ page }) => {
+  test("home communicates the core message, 7-area consolidated structure, and skip link", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: /Technology, thoughtfully woven/ })).toBeVisible();
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeAttached();
     await expect(page.getByRole("link", { name: "Start a conversation" }).first()).toBeAttached();
+
+    // Consolidated 7-area structure: removed standalone sections must not be on /
+    await expect(page.locator("#philosophy")).toHaveCount(0);
+    await expect(page.locator("#technology")).toHaveCount(0);
+    await expect(page.locator("#vision")).toHaveCount(0);
+
+    // Protected & consolidated sections present
+    await expect(page.locator("#platform")).toHaveCount(1);
+    await expect(page.locator("#experiences")).toHaveCount(1);
+    await expect(page.locator("#why")).toHaveCount(1);
+    await expect(page.locator("#why")).toContainText("Built in India. Designed for a connected world.");
+    await expect(page.locator("#process ol > li")).toHaveCount(3);
+    await expect(page.locator("#contact")).toHaveCount(1);
+    await expect(page.locator("#faq ul > li")).toHaveCount(4);
   });
 
   for (const route of routes) {

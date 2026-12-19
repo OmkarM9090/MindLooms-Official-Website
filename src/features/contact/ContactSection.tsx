@@ -1,4 +1,7 @@
-import { LazyContactForm } from "@/components/forms/LazyContactForm";
+import { LazyContactForm } from "./LazyContactForm";
+import { FaqAccordion } from "./FaqAccordion";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { faqs } from "@/config/content";
 import { contactInfo } from "@/config/site";
 
 const BEGINS = [
@@ -7,10 +10,30 @@ const BEGINS = [
   { n: "03", t: "We explore together", d: "Scope, shape and sequence the work — then decide." },
 ];
 
-export function ContactSection({ heading = "h2", source = "/" }: { heading?: "h1" | "h2"; source?: string }) {
+export function ContactSection({
+  heading = "h2",
+  source = "/",
+  showFaq = true,
+}: {
+  heading?: "h1" | "h2";
+  source?: string;
+  showFaq?: boolean;
+}) {
   const Heading = heading;
+  const faqJsonLd = showFaq
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }
+    : null;
+
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section">
+    <section id="contact" aria-labelledby="contact-title" className="section border-t border-line">
       <div className="wrap">
         <div className="grid-12 gap-y-14">
           <div className="col-span-12 lg:col-span-5">
@@ -22,9 +45,9 @@ export function ContactSection({ heading = "h2", source = "/" }: { heading?: "h1
               Tell us what you are building, improving or imagining. Let us explore how technology can help.
             </p>
 
-            <ol data-fx="stagger" className="mt-12">
+            <ol data-fx="stagger" className="mt-10">
               {BEGINS.map((b) => (
-                <li key={b.n} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-line-strong py-5">
+                <li key={b.n} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-line-strong py-4">
                   <span className="mono-label pt-0.5 text-accent">{b.n}</span>
                   <span>
                     <span className="block font-display text-h4 font-semibold">{b.t}</span>
@@ -35,7 +58,7 @@ export function ContactSection({ heading = "h2", source = "/" }: { heading?: "h1
               <li className="border-t border-line-strong" aria-hidden="true" />
             </ol>
 
-            <p className="mt-8 text-[0.9375rem] text-muted">
+            <p className="mt-6 text-[0.9375rem] text-muted">
               Real estate developer or housing society? Choose the matching area of interest and we will route your
               message to the right conversation.
               {contactInfo.email && (
@@ -57,7 +80,25 @@ export function ContactSection({ heading = "h2", source = "/" }: { heading?: "h1
             </div>
           </div>
         </div>
+
+        {showFaq && (
+          <div id="faq" className="mt-20 border-t border-line pt-14 lg:mt-24 lg:pt-16">
+            <div className="grid-12 gap-y-8">
+              <div className="col-span-12 lg:col-span-4">
+                <p className="eyebrow">Questions</p>
+                <h3 className="mt-4 font-display text-h2 font-semibold">Answered plainly.</h3>
+                <p className="mt-3 text-[0.9375rem] text-muted">
+                  Honest answers about what we build, pilot availability and how to start.
+                </p>
+              </div>
+              <div className="col-span-12 lg:col-span-8">
+                <FaqAccordion items={faqs} />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+      {faqJsonLd && <JsonLd data={faqJsonLd} />}
     </section>
   );
 }

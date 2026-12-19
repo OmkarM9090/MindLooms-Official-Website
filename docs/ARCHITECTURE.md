@@ -1,29 +1,62 @@
-# Architecture
+# Application Architecture
 
+## Overview
+
+The Mindlooms corporate website is a **Next.js 16 (App Router)** application using React 19, TypeScript (strict), Tailwind CSS 4, GSAP (`ScrollTrigger` + `SplitText`), Motion for React, Three.js / React Three Fiber, and Drizzle ORM + PostgreSQL.
+
+## Component Hierarchy & Homepage Composition
+
+```mermaid
+flowchart TD
+  RootLayout["RootLayout (src/app/layout.tsx)"] --> Intro["Intro (src/features/brand-reveal/Intro.tsx)"]
+  RootLayout --> Header["Header (src/components/layout/Header.tsx)"]
+  RootLayout --> PageMotion["PageMotion (src/components/motion/PageMotion.tsx)"]
+  RootLayout --> HomePage["HomePage (src/app/page.tsx)"]
+  RootLayout --> Footer["Footer (src/components/layout/Footer.tsx)"]
+
+  HomePage --> Hero["1. Hero (src/features/hero/Hero.tsx)"]
+  HomePage --> Soc["2. ProductWalkthrough [PROTECTED] (src/features/society-management/)"]
+  HomePage --> Imm["3. ImmersiveExperience [PROTECTED] (src/features/immersive-experiences/)"]
+  HomePage --> Why["4. WhyMindlooms (src/features/why-mindlooms/WhyMindlooms.tsx)"]
+  HomePage --> Proc["5. Process (src/features/working-process/Process.tsx)"]
+  HomePage --> Contact["6. ContactSection + FAQ (src/features/contact/ContactSection.tsx)"]
 ```
-src/app            routes, metadata, sitemap/robots/OG image, api/contact, api/health
-src/components/brand     logo geometry (single source), LogoMark, Wordmark
-src/components/layout    Header, MobileNav (native <dialog>), Footer, PageHero
-src/components/sections  landing sections (server by default; client only where needed)
-src/components/motion    Intro, PageMotion (data-attribute choreography)
-src/components/three     ArchScene (R3F, lazy), ArchPoster (SVG fallback)
-src/components/forms     ContactForm (RHF + Zod + Motion)
-src/components/ui        Button, JsonLd
-src/config               tokens, site/nav/contact config, long-form content
-src/lib                  gsap registration, seo, contact schema/delivery, rate limit
-src/db                   Drizzle schema (inquiries)
-tests/e2e, tests/qa      Playwright + axe, visual capture script
-docs/                    this documentation
+
+## Feature Boundaries & Client/Server Split
+
+- **Server Components by default**: `RootLayout`, `HomePage`, `Hero`, `WhyMindlooms`, `Process`, `ContactSection`, `Footer`, and all route pages (`src/app/*/page.tsx`) render on the server.
+- **Client Components (`"use client"`)**: Used only where browser APIs, GSAP, Three.js, or interactive state are required:
+  - `Intro.tsx`, `PageMotion.tsx`, `Header.tsx`, `MobileNav.tsx`
+  - `HeroVisual.tsx`, `ProductWalkthrough.tsx`, `ImmersiveExperience.tsx`, `ArchScene.tsx`
+  - `LazyContactForm.tsx`, `ContactForm.tsx`, `FaqAccordion.tsx`
+- **Lazy-loaded heavy bundles**:
+  - `ArchScene.tsx` (Three.js + `@react-three/fiber`) is dynamically imported (`ssr: false`) only when `#experiences` is within one viewport on capable desktop devices.
+  - `ContactForm.tsx` (`react-hook-form` + `zod`) is dynamically imported (`ssr: false`) via `LazyContactForm.tsx` when approaching the viewport (or `eager` on `/contact`).
+
+## Contact Request Data Flow
+
+```mermaid
+sequenceDiagram
+  participant U as Visitor
+  participant F as ContactForm (Client)
+  participant A as POST /api/contact
+  participant R as rate-limit.ts
+  participant D as contact-delivery.ts
+  participant DB as PostgreSQL / Resend / Webhook
+
+  U->>F: Fill & submit inquiry
+  F->>F: Zod validation (contact-schema.ts)
+  F->>A: POST JSON + submissionId + elapsed + honeypot
+  A->>R: Check IP limit (5 per 10 min)
+  A->>A: Validate Content-Type, Zod, honeypot, minFillMs
+  A->>D: deliverContact(payload)
+  D->>DB: Persist (database) / Send (resend) / POST (webhook)
+  DB-->>A: Accepted / Error
+  A-->>F: 200 { ok: true } or 4xx/5xx { ok: false }
 ```
 
-## Rendering strategy
-All pages are statically prerendered. Client components: Header/MobileNav, Intro, PageMotion, HeroVisual, ProductWalkthrough, TechShowcase, ImmersiveExperience, FaqList, ContactForm. `template.tsx` remounts `PageMotion` per navigation so triggers are rebuilt and cleaned up.
+## Known Architectural Limitations
 
-## 3D loading
-`ImmersiveExperience` mounts WebGL only when: viewport ≥ 1024, motion allowed, not data-saver / low-memory, WebGL available, section within one viewport, user has not paused, context not lost. The three.js chunk (`next/dynamic`, `ssr:false`) is fetched at that moment. Rendering is on-demand (frames only while the camera moves), DPR ≤ 1.5 (auto-drops to 1 on slow frames), no textures/HDR/models. Leaving range or pausing unmounts the Canvas (R3F disposes resources).
-
-## Contact flow
-Browser (RHF + shared Zod schema) → `POST /api/contact` → JSON-only, size cap, schema validation, honeypot, min-fill time, duplicate-id guard, per-IP rate limit → provider (`database` | `resend` | `webhook`) → success shown **only** if the provider accepted. No PII in logs.
-
-## Security
-CSP, HSTS, nosniff, referrer and permissions policies via `next.config.ts`; `poweredByHeader` off; JSON-LD escaped; no third-party scripts; secrets server-side only.
+- Rate limiting (`src/lib/rate-limit.ts`) is in-memory per Node.js instance.
+- `ArchScene.tsx` uses procedural Three.js geometry (no external `.glb` or HDR environment textures).
+- `/api/health` executes `SELECT 1` against PostgreSQL and returns HTTP `500` when no database is running.

@@ -3,7 +3,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Vision } from "@/components/sections/Vision";
-import { WhyMindlooms } from "@/components/sections/WhyMindlooms";
+import { WhyMindlooms } from "@/features/why-mindlooms/WhyMindlooms";
 
 export const metadata = pageMetadata({
   title: "About",

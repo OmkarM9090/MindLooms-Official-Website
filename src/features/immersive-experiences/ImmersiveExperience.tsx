@@ -4,14 +4,14 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Pause, Play, X } from "lucide-react";
-import { ArchPoster } from "@/components/three/ArchPoster";
-import type { Hotspot, SceneBridge } from "@/components/three/ArchScene";
+import { ArchPoster } from "./three/ArchPoster";
+import type { Hotspot, SceneBridge } from "./three/ArchScene";
 import { ButtonLink } from "@/components/ui/Button";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 
 // The 3D chunk (three + R3F) is only fetched when the section is near the viewport on a capable device.
-const ArchScene = dynamic(() => import("@/components/three/ArchScene"), { ssr: false });
+const ArchScene = dynamic(() => import("./three/ArchScene"), { ssr: false });
 
 const STAGES = [
   { title: "Exterior reveal", text: "The building appears the way a buyer first imagines it — in context, at dusk, before a single brochure page." },

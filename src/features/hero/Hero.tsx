@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowDownRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
-import { HeroVisual } from "@/components/sections/HeroVisual";
+import { HeroVisual } from "./HeroVisual";
 import { primaryCta, site } from "@/config/site";
 
 export function Hero() {

@@ -46,63 +46,39 @@ export const processSteps = [
   {
     n: "01",
     title: "Discover",
-    text: "Understand the business, its users and the underlying problem — before any solution is drawn.",
-    gets: ["Shared definition of the problem", "Users, constraints and success measures", "A clear recommendation on scope"],
+    text: "Understand the business, its users, objectives and underlying problems — before any solution is drawn.",
+    gets: ["Shared definition of the problem", "Users, constraints and success measures", "Clear recommendation on scope"],
   },
   {
     n: "02",
-    title: "Design",
-    text: "Create the experience, the architecture and the interaction system that will carry the product.",
-    gets: ["Information architecture and flows", "Visual and interaction direction", "Technical architecture outline"],
+    title: "Design & Engineer",
+    text: "Design and develop the appropriate software product or digital experience with reliable, maintainable architecture.",
+    gets: ["Information architecture and visual direction", "Production-quality engineering & automation", "Documentation for long-term ownership"],
   },
   {
     n: "03",
-    title: "Engineer",
-    text: "Build reliable, scalable and maintainable technology with the right level of intelligence in it.",
-    gets: ["Production-quality implementation", "Integrations and automation", "Documentation for the team that owns it"],
-  },
-  {
-    n: "04",
-    title: "Refine",
-    text: "Test performance, accessibility, usability and business outcomes — on real devices, with real scenarios.",
-    gets: ["Performance and accessibility checks", "Usability findings acted upon", "Launch readiness review"],
-  },
-  {
-    n: "05",
-    title: "Evolve",
-    text: "Improve the product from feedback and real-world requirements, as the business changes.",
-    gets: ["Prioritised improvements", "Ongoing maintenance options", "A roadmap that follows what you learn"],
+    title: "Refine & Evolve",
+    text: "Test, improve and evolve the solution based on real-world requirements, performance checks and user feedback.",
+    gets: ["Performance, accessibility and device checks", "Usability improvements acted upon", "Roadmap that follows what you learn"],
   },
 ] as const;
 
 export const faqs = [
   {
     q: "What does Mindlooms build?",
-    a: "Mindlooms is an India-origin technology company. We build proprietary software products — starting with a society management platform — and craft premium interactive 3D websites and intelligent digital experiences for real estate developers and ambitious businesses.",
+    a: "Mindlooms is an India-origin technology company. We build proprietary software products — starting with a society management platform — and craft interactive 3D websites and intelligent digital experiences for real estate developers and ambitious businesses.",
   },
   {
-    q: "Who is the society management platform designed for?",
-    a: "Residential societies and their committees, property managers, real estate developers and redevelopment projects — with security staff and residents using it day to day. Our initial focus is Mumbai, with expansion across India planned.",
-  },
-  {
-    q: "Is the platform accepting pilot inquiries?",
-    a: "Yes. The platform is in development and we are collecting pilot interest from societies, managers and developers. Registering interest is not a commitment, and it does not mean the platform is live today. Use the form and choose “Society management platform”.",
+    q: "Who is the society management platform for, and is pilot interest open?",
+    a: "Residential societies and their committees, property managers, developers, security staff and residents — starting in Mumbai with expansion across India planned. The platform is in development and accepting pilot interest (not live today).",
   },
   {
     q: "What makes an immersive 3D website different?",
-    a: "Instead of a page of brochures, visitors move through the property: a cinematic exterior, camera moves, amenities and interactive hotspots, ending in a clear enquiry step. It is built with real-time 3D (WebGL), with lightweight and accessible fallbacks for devices that cannot run it.",
-  },
-  {
-    q: "Can Mindlooms work with existing businesses and websites?",
-    a: "Yes. We can add an immersive experience to an existing site, rebuild a corporate website, or connect lead capture and automation to the tools you already use. We will tell you honestly what is worth changing and what is not.",
+    a: "Instead of static brochure pages, visitors move through the property via a cinematic exterior, camera moves, amenities and interactive hotspots, ending in a clear enquiry step — built with WebGL and accessible fallbacks.",
   },
   {
     q: "How does a project begin?",
-    a: "With a conversation. Tell us what you are building, improving or imagining using the inquiry form. We follow up to understand the goals and constraints, then propose a sensible next step. We do not publish fixed pricing or timelines, because they depend on the work.",
-  },
-  {
-    q: "How can a real estate developer contact Mindlooms?",
-    a: "Send an inquiry through the contact form and choose “Immersive 3D website”. A short description of the project — location, stage and what you want visitors to do — helps us respond usefully.",
+    a: "With a conversation. Tell us what you are building, improving or imagining using the inquiry form. We follow up to understand goals and constraints, then propose a sensible next step.",
   },
 ] as const;
 

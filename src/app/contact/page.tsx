@@ -1,5 +1,5 @@
 import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
-import { ContactSection } from "@/components/sections/ContactSection";
+import { ContactSection } from "@/features/contact/ContactSection";
 import { JsonLd } from "@/components/ui/JsonLd";
 
 export const metadata = pageMetadata({

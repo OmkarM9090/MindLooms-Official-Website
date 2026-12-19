@@ -1,46 +1,99 @@
-# Mindlooms — corporate website
+# Mindlooms — Corporate Website
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · GSAP + ScrollTrigger + SplitText · Motion for React · Three.js / React Three Fiber (lazy) · React Hook Form + Zod · Drizzle ORM + PostgreSQL · Playwright + axe.
+Corporate web application for **Mindlooms**, an India-origin technology company building proprietary software products (starting with a society management platform) and interactive 3D digital experiences.
 
-> Concept: **Intelligence, Interwoven.** See `docs/CREATIVE_DIRECTION.md`. Open items: `docs/BLOCKERS.md`.
+## Technology Stack
 
-## Install & run
+- **Framework**: Next.js `16.4.6` (App Router, Turbopack)
+- **UI**: React `19.2.6`, TypeScript `5.9.3` (strict)
+- **Styling**: Tailwind CSS `4.1.17` (`@tailwindcss/postcss`)
+- **Animation**: GSAP `3.15.1` (`ScrollTrigger`, `SplitText`, `@gsap/react` `2.1.2`), Motion `15.0.3` (FAQ & MobileNav)
+- **3D / WebGL**: Three.js `0.187.0`, `@react-three/fiber` `9.8.2` (lazy-loaded on capable desktop viewports)
+- **Forms & Validation**: `react-hook-form` `7.93.0`, `@hookform/resolvers` `7.0.22`, `zod` `4.6.7`
+- **Database**: Drizzle ORM `0.45.2`, `pg` `8.20.0`, `drizzle-kit` `0.31.10` (PostgreSQL)
+- **Icons & Fonts**: `lucide-react` `1.94.0`, `geist` `1.10.0`, `@fontsource-variable/inter` `5.3.2` + `src/app/fonts/Inter-Variable.woff2`
+- **Testing**: Playwright `1.66.1`, `@axe-core/playwright` `4.14.1`, ESLint `9.39.4`
+
+## Prerequisites & Setup
+
+- **Node.js**: `>= 20.x` (tested on Node `24.21.0`)
+- **Package manager**: `npm`
+- **PostgreSQL**: Required for `/api/health` and `CONTACT_PROVIDER=database`
+
 ```bash
 npm install
-cp .env.example .env        # set DATABASE_URL at minimum
-npx drizzle-kit push        # creates the inquiries table (also auto-created on first submission)
-npm run dev                 # http://localhost:3000
+cp .env.example .env        # configure DATABASE_URL and site/contact variables
+npx drizzle-kit push        # creates the inquiries table (also auto-created on first inquiry)
+npm run dev                 # starts dev server at http://localhost:3000
 ```
 
-## Commands
+## Available Scripts (`package.json`)
+
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `npm run start` | Production build / server |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm run test:e2e` | Playwright + axe (needs a production build; starts the server if none is running) |
-| `npm run qa:capture -- desktop` | Screenshots to `docs/screenshots` (`desktop`, `mobile`, `tablet`, `small`) |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Create production build (`next build`) |
+| `npm run start` | Run production server (`next start`) |
+| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run lint` | Run ESLint (`eslint .`) |
+| `npm run test:e2e` | Run Playwright + axe WCAG 2.2 AA suite (`playwright test`) |
+| `npm run qa:capture -- desktop` | Capture section screenshots to `docs/screenshots` (`desktop`, `mobile`, `tablet`, `small`) |
 
-Test browsers: `npx playwright install chromium` (Linux may need system libraries). Add Firefox/WebKit with `npx playwright install firefox webkit` and `E2E_ALL_BROWSERS=1`.
+## Folder Structure
 
-## Environment variables
-See `.env.example`. Key ones: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL` (**required in production** for canonical/sitemap/OG), `NEXT_PUBLIC_CONTACT_EMAIL` and social URLs (rendered only when set), `CONTACT_PROVIDER` + credentials, `CSP_FRAME_ANCESTORS`.
+```text
+src/
+  app/                      App Router pages, metadata, API routes (/api/contact, /api/health)
+  components/
+    brand/                  Official Mindlooms SVG lockups & symbol (logo-geometry.ts, Logo.tsx)
+    layout/                 Header, Footer, MobileNav, PageHero
+    motion/                 PageMotion (global ScrollTrigger + SplitText controller)
+    sections/               Reusable/subpage sections (CtaBand, Vision, Philosophy, TechShowcase)
+    ui/                     Button, JsonLd
+  features/
+    brand-reveal/           BEYOND INFINITY opening sequence (Intro.tsx)
+    hero/                   Hero section & woven Mineral & Copper SVG visual
+    society-management/     PROTECTED — Pinned product walkthrough & dashboard
+    immersive-experiences/  PROTECTED — Pinned 3D architectural scene & poster fallback
+    why-mindlooms/          Consolidated company principles & positioning
+    working-process/        Compact 3-stage process (Discover, Design & Engineer, Refine & Evolve)
+    contact/                Contact section, lazy form, validation & 4-question FAQ accordion
+  config/                   site.ts, content.ts, tokens.ts
+  db/                       Drizzle schema & PostgreSQL pool
+  lib/                      gsap.ts, contact-schema.ts, contact-delivery.ts, rate-limit.ts, seo.ts, cn.ts
+public/brand/               Official Mindlooms SVG kit
+tests/                      Playwright E2E tests (tests/e2e) and QA capture script (tests/qa)
+docs/                       Architecture, design system, animation, deployment & handbook DOCX
+```
 
-## Contact form configuration
-`POST /api/contact` validates (shared Zod schema), rate-limits (5 per 10 min per IP, in memory), applies a honeypot, minimum fill time and duplicate-id guard, then delivers through `CONTACT_PROVIDER`:
-- `database` (default): stores the inquiry in the `inquiries` table. Works out of the box and doubles as the development test mechanism.
-- `resend`: `RESEND_API_KEY`, `CONTACT_TO_EMAIL` (comma-separated ok), `CONTACT_FROM_EMAIL` (verified sender).
-- `webhook`: `CONTACT_WEBHOOK_URL` (+ optional `CONTACT_WEBHOOK_TOKEN` as Bearer).
+## Important Routes
 
-The UI shows success only if the provider accepted the message; otherwise an inline or form error is shown. No personal data is logged. **Production email credentials are not configured** — see BLOCKERS #3.
+- `/` — Homepage (7 areas: Hero, Society Management, Immersive 3D, Why Mindlooms, How We Work, Contact + FAQ, Footer)
+- `/products` & `/products/society-management` — Product overview and platform details
+- `/experiences` — Immersive 3D real estate experiences
+- `/about` — Company overview and vision
+- `/contact` — Dedicated contact & inquiry page
+- `/privacy` — Privacy notice
+- `/api/contact` (`POST`) & `/api/health` (`GET`) — Inquiry delivery and database health check
 
-## Deployment
-1. Provision PostgreSQL, set `DATABASE_URL`, run `npx drizzle-kit push`.
-2. Set `NEXT_PUBLIC_SITE_URL`, the contact provider variables and optional contact/social variables.
-3. `npm run build && npm run start` behind HTTPS (HSTS is sent). Pages are statically generated; `/api/*` is dynamic.
-4. Tighten `CSP_FRAME_ANCESTORS` (e.g. `'none'`) unless embedding is required; replace the in-memory rate limiter for multi-instance hosting.
-5. Install the approved logo (BLOCKERS #1), complete legal review (#5), run Lighthouse and device tests.
+## Documentation
 
-## Known limitations
-Provisional logo; unverified contact facts; no Lighthouse / Firefox / WebKit / device runs yet; per-instance rate limiting; the 3D scene is a fictional procedural concept; first-load JS is ~259 KB gzip (budget in `src/config/tokens.ts`). Full list: `docs/BLOCKERS.md`, `docs/QA_REPORT.md`.
+- [AGENTS.md](./AGENTS.md) — Guardrails for AI coding agents
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — Contributor workflow & standards
+- [CHANGELOG.md](./CHANGELOG.md) — Release and refactor history
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Application architecture & data flow
+- [docs/COMPONENT_MAP.md](./docs/COMPONENT_MAP.md) — Feature and component reference
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) — Mineral & Copper palette, typography & tokens
+- [docs/ANIMATION_GUIDE.md](./docs/ANIMATION_GUIDE.md) — BEYOND INFINITY, GSAP, ScrollTrigger & Three.js
+- [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) — How to modify sections, copy, tokens & routes
+- [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Production build, environment & deployment
+- [docs/QA_REPORT.md](./docs/QA_REPORT.md) — Verified build, viewport & accessibility results
+- [docs/ASSET_LICENSES.md](./docs/ASSET_LICENSES.md) — Fonts, SVG brand kit, icons & 3D assets
+- [docs/Mindlooms_Developer_Handbook.docx](./docs/Mindlooms_Developer_Handbook.docx) — Complete onboarding handbook
+
+## Known Limitations
+
+- The SVG logo kit in `public/brand/` is a raster-derived vector trace; replace paths in `src/components/brand/logo-geometry.ts` if a designer vector master is supplied.
+- Contact inquiry persistence (`CONTACT_PROVIDER=database`) requires a running PostgreSQL instance; email delivery (`resend`) is unverified without credentials.
+- Rate limiting in `src/lib/rate-limit.ts` is per-instance in memory.
+- Firefox, WebKit, and Lighthouse CI runs have not been executed yet. See [docs/BLOCKERS.md](./docs/BLOCKERS.md).

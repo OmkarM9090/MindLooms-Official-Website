@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 // zod + react-hook-form + the form UI (~100 KB gzip) are only fetched when the form is about to be needed.
-const ContactForm = dynamic(() => import("@/components/forms/ContactForm").then((m) => m.ContactForm), {
+const ContactForm = dynamic(() => import("./ContactForm").then((m) => m.ContactForm), {
   ssr: false,
 });
 

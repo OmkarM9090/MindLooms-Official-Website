@@ -1,30 +1,48 @@
-# Design System
+# Design System — Mineral & Copper
 
-Source of truth: `src/app/globals.css` (`@theme`, semantic roles, components layer) mirrored for JS in `src/config/tokens.ts`.
+All visual tokens are centralized in `src/app/globals.css` (`@theme` and `:root` / `[data-theme="dark"]`) and mirrored for JS/Three.js consumers in `src/config/tokens.ts`.
 
-## Colour tokens
-| Role | Light | Dark region (`data-theme="dark"`) |
+## Colour Tokens
+
+### Surfaces & Text (Light — Default `:root`)
+| Token | Hex | Role |
 | --- | --- | --- |
-| `--c-bg` | Porcelain `#F7F8FA` (`white` theme: `#FFF`) | Obsidian `#101828` |
-| `--c-surface` / `-2` | `#FFF` / `#F2F4F7` | `#182230` / `#1D2939` (elevated) |
-| `--c-text` | Obsidian | `#F7F8FA` |
-| `--c-muted` | `#667085` (4.5:1 on porcelain & white) | `#98A2B3` (≥6:1) |
-| `--c-border` / `-strong` | `#E4E7EC` / `#8791A3` (3:1 for controls) | `#2A3649` / `#667085` |
-| `--c-accent` | Cobalt `#1746D1` (7.4:1 on white) | `#7A9DFF` |
-| `--c-focus` | Cobalt | `#A9C0FF` |
-| success / warning / error | `#067647` / `#B54708` / `#B42318` + tinted backgrounds | |
+| `--c-bg` | `#FFFFFF` | Main website canvas |
+| `--c-surface` | `#FAF9F6` | Elevated light surface (cards) |
+| `--c-surface-2` | `#F5F3EF` | Warm porcelain subtle surface |
+| `--c-text` | `#111111` | Signature black primary text |
+| `--c-text-secondary` | `#414440` | Secondary body text |
+| `--c-muted` | `#62645F` | Muted metadata & captions |
+| `--c-border` / `--c-border-strong` | `#E3E1DB` / `#C9C7C0` | Hairline & strong borders |
 
-Azure `#4A78FF` is decorative/graphic (3.9:1 on white) and used as text only on dark (4.6:1).
-Interactive states: primary button cobalt → `#1239A8` hover → `#0E2D87` active; on dark the primary is white/obsidian.
+### Surfaces & Text (Dark — `[data-theme="dark"]`)
+| Token | Hex | Role |
+| --- | --- | --- |
+| `--c-bg` | `#1C1D1B` | Deep carbon background |
+| `--c-surface` | `#292B28` | Elevated dark surface |
+| `--c-text` | `#FAFAF8` | Inverse primary text |
+| `--c-text-secondary` | `#C5C7C1` | Inverse secondary text |
+| `--c-border` | `#41433E` | Dark border |
 
-## Type scale (fluid `clamp`)
-display 40→112px · h1 40→80 · h2 32→64 · h3 24→36 · h4 20 · lead 18→21 · body 16 · label 13 (mono). Negative tracking on large sizes (−0.025 to −0.045em); body line-height 1.5–1.6; measure 56–68ch.
+### Complementary Creative Accents
+| Token | Hex | Usage |
+| --- | --- | --- |
+| `--color-copper` | `#A85D3A` | Burnished copper (material highlight, SVG accent, borders) |
+| `--color-copper-dark` | `#85462B` | Dark copper (light-surface eyebrows, process numbers, 6.4:1 contrast on `#FFFFFF`) |
+| `--color-copper-soft` | `#C48A67` | Soft copper (dark-surface accents, 3D trim) |
+| `--color-champagne` | `#D9C5AA` | Champagne (hero ribbon, 3D roof/canopy highlights) |
+| `--color-mineral` | `#526B60` | Mineral green (product status, checkmarks, architectural landscaping) |
+| `--color-sage` | `#DCE5DC` | Soft sage (product badge background, subtle architectural glass) |
 
-## Spacing, radii, elevation
-4px base (Tailwind scale). Radii 4/8/12/16 (nested: inner = outer − padding). Shadows: `raise` and `float` only, low opacity. 1px borders.
+## Typography
 
-## Components
-`Button`/`ButtonLink` (primary, secondary, quiet; hover/focus/active/disabled/loading), form controls (label, hint, inline error with icon, invalid, disabled), eyebrow, hairline rules, skip link, focus ring (2px, offset 3px), min 44px targets.
+- **Display**: `GeistSans` (`--font-display`)
+- **Body / UI**: `Inter` (`--font-sans`, `src/app/fonts/Inter-Variable.woff2`)
+- **Technical Labels**: `GeistMono` (`--font-mono`)
+- **Fluid Scale**: `--text-display` (`clamp(2.25rem, 1.5rem + 3.8vw, 5.625rem)`), `--text-h1` (`clamp(2rem, 1.35rem + 2.6vw, 4rem)`), `--text-h2` (`clamp(1.875rem, 1.35rem + 2vw, 3.25rem)`), `--text-h3`, `--text-lead`, `--text-body` (`16px`).
 
-## Layering rule
-`@layer base` and `@layer components` hold custom CSS so Tailwind utilities always win. Do not add unlayered rules for elements/classes that utilities may override.
+## Spacing, Radii & Buttons
+
+- **Spacing**: 4px base grid; section vertical rhythm `clamp(3.5rem, 6vw + 1.5rem, 8.5rem)`.
+- **Radii**: `4px` (`xs`), `8px` (`sm`), `12px` (`md`), `16px` (`lg`).
+- **Buttons**: `.btn-primary` (`#111111` bg / `#FFFFFF` text on light; `#FAF9F6` bg / `#111111` text on dark), `.btn-secondary` (outlined), `.btn-quiet` (inline link action). Minimum `44×44px` touch target.

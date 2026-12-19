@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to the Mindlooms corporate website are documented in this file.
+
+## [2.1.0] — Consolidation, Feature Architecture & Handover
+### Changed
+- **Homepage consolidation**: Streamlined `/` to 7 primary areas (Hero, Society Management SaaS, Immersive 3D Experiences, consolidated Why Mindlooms, compact 3-stage How We Work, Contact + 4-question FAQ, Footer).
+- **Why Mindlooms (`src/features/why-mindlooms/WhyMindlooms.tsx`)**: Merged key philosophy, connected-intelligence engineering, and `"Built in India. Designed for a connected world."` statements.
+- **Process (`src/features/working-process/Process.tsx`)**: Compressed from 5 sticky full-height panels into a compact 3-stage grid (`01 Discover`, `02 Design & Engineer`, `03 Refine & Evolve`).
+- **FAQ (`src/features/contact/FaqAccordion.tsx`)**: Integrated 4 essential questions with `FAQPage` JSON-LD directly into `ContactSection`.
+- **Feature-based architecture**: Reorganized section code into `src/features/` (`brand-reveal`, `hero`, `society-management`, `immersive-experiences`, `why-mindlooms`, `working-process`, `contact`).
+- **Protected sections**: Preserved `society-management` and `immersive-experiences` rendering, scroll durations, pinning, 3D geometry, materials, and camera paths unchanged.
+
+### Added
+- Comprehensive developer documentation: `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/COMPONENT_MAP.md`, `docs/DESIGN_SYSTEM.md`, `docs/ANIMATION_GUIDE.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/DEPLOYMENT.md`, `docs/QA_REPORT.md`, `docs/ASSET_LICENSES.md`, and `docs/Mindlooms_Developer_Handbook.docx`.
+- Consolidated homepage assertions in `tests/e2e/site.spec.ts`.
+
+## [2.0.0] — Mineral & Copper Identity, Official SVG Kit & BEYOND INFINITY
+### Changed
+- Installed official Mindlooms SVG kit in `public/brand/` and updated `Logo.tsx`, `logo-geometry.ts`, `icon.svg`, and `opengraph-image.tsx`.
+- Replaced legacy cobalt-blue and intermediate monochrome tokens with the white-first **Mineral & Copper** palette (`#FFFFFF`, `#111111`, `#FAF9F6`, `#F5F3EF`, `#1C1D1B`, `#A85D3A`, `#85462B`, `#C48A67`, `#D9C5AA`, `#526B60`, `#DCE5DC`).
+- Restored realistic architectural materials (limestone, stone, bronze trim, muted-green vegetation, warm interior lighting) in `ArchScene.tsx` and `ArchPoster.tsx`.
+- Implemented **BEYOND INFINITY** 5-act SVG mask/aperture opening sequence in `Intro.tsx`.
+- Tuned hero viewport fitting across `1024×768` through `1920×1080`.

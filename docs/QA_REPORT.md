@@ -1,32 +1,22 @@
-# QA Report
+# Quality Assurance Report
 
-Environment: Debian sandbox, Node 22, Chromium headless (SwiftShader software GL), production build served by the Next.js production server.
+## Automated Checks (Executed Against Consolidated Build)
 
-## Verified (automated)
-- `next typegen`, `tsc --noEmit` (strict), `next build`: pass.
-- Playwright + axe: **42 tests pass** (21 × Chromium desktop 1440×900 and Pixel 7 emulation): home content & skip link; 6 routes return 200 with one `h1`; no horizontal overflow at 375px on all pages; intro plays once per tab then skips; reduced motion skips intro; inline form errors + focus on first invalid field; interest preselection; real submission accepted by the database provider; API rejects malformed / honeypot / non-JSON; **axe: 0 serious/critical violations on all 7 routes** (WCAG 2.0/2.1/2.2 A+AA rule tags; run with reduced motion).
-- Live API checks (curl): 5 submissions accepted, 6th → 429 with Retry-After; repeated accepted `submissionId` → idempotent success; too-fast submit → rejected. Test rows deleted afterwards.
-- Overflow (`scrollWidth == clientWidth`) at load and after full scroll: **320, 390, 768, 1440**.
-- Console: no errors/hydration warnings; only the upstream R3F `THREE.Clock` deprecation warning.
-- Intro state polled in-browser: `play` → `done` ≈ 1.6 s after hydration (desktop and mobile).
-- WebGL scene renders (software GL) at the camera stages captured; hotspots and concept inquiry panel render.
-- Screenshots: `docs/screenshots/{desktop,mobile}-*.png` (regenerate: `npm run qa:capture -- desktop|mobile|tablet|small`). One review/refine pass was made from them.
+| Check | Command / Script | Result | Scope & Notes |
+| --- | --- | --- | --- |
+| TypeScript | `npm run typecheck` (`tsc --noEmit`) | **Passed** | 0 errors across all `src/app`, `src/features`, `src/components`, `src/lib` |
+| ESLint | `npm run lint` (`eslint .`) | **Passed** | 0 errors |
+| Production Build | `npm run build` (`next build`) | **Passed** | All 13 routes compiled and static/dynamic manifests generated |
+| Route Status & Headings | `verify-a11y.mjs` (`next start -p 3002`) | **Passed** | All 7 routes (`/`, `/products`, `/products/society-management`, `/experiences`, `/about`, `/contact`, `/privacy`) returned HTTP `200` with `h1Count === 1` |
+| WCAG 2.2 AA (axe-core) | `verify-a11y.mjs` (`@axe-core/playwright`) | **Passed** | `0` serious or critical violations across all 7 routes (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) |
+| Consolidation Regression | `verify-a11y.mjs` | **Passed** | `#philosophy`, `#technology`, `#vision` absent on `/`; `#platform`, `#experiences`, `#why`, `#process` (3 steps), `#contact`, `#faq` (4 items) present |
+| Contact Validation | `verify-a11y.mjs` | **Passed** | Empty submit focuses `#name` and sets `aria-invalid="true"` |
+| Intro Lifecycle | `verify-a11y.mjs` & `capture-keyframes.mjs` | **Passed** | `data-intro="play"` → `"done"` on first visit, `"skip"` on subsequent navigation |
+| 12-Viewport Overflow & Hero Fit | `verify-viewports.mjs` | **Passed** | `0` horizontal overflow (`320×568` to `1920×1080`); hero CTAs & status strip fit inside `1024×768` through `1920×1080` |
+| Visual QA Screenshots | `tests/qa/capture.mjs` (`desktop` & `mobile`) | **Passed** | `0` console errors on mobile; WebGL `THREE.Clock` deprecation warning from `@react-three/fiber` internals on desktop |
 
-## Performance (measured)
-- First-load JS for `/`: **259 KB gzip** (14 scripts; React/Next ≈ 110, GSAP + ScrollTrigger + SplitText ≈ 85, rest app/icons). Budget in `src/config/tokens.ts`: 260 KB — above the ideal; next step is deferring GSAP until idle.
-- Three.js/R3F chunk: **238 KB gzip, lazy** — only fetched on capable desktops near the section.
-- Hero visual is SVG (no image request); fonts are self-hosted variable woff2; pages are static.
-- Zod + react-hook-form (~100 KB) are lazy until the form nears the viewport.
+## Blocked / Unverified Checks
 
-## NOT verified (do not treat as passed)
-- Lighthouse scores and field Core Web Vitals (LCP/INP/CLS) — **not measured**; targets only.
-- Firefox and WebKit/Safari — browsers not installed; config exists (`E2E_ALL_BROWSERS=1`).
-- Physical Android / iOS devices; real GPU frame rates (SwiftShader timings are not representative).
-- Widths 430, 1024, 1280, 1920 not individually captured (layout is breakpoint-driven; 320/390/768/1440 checked).
-- Manual screen-reader pass (NVDA/VoiceOver) and a manual keyboard walkthrough of every flow; automated axe only.
-- Real email delivery (no credentials) — the database provider was verified instead.
-- Reduced-motion visual review of every section (functional checks only).
-
-## Known notes
-- The scroll-read statement starts at 30% opacity until scrolled (only when motion is allowed).
-- Provisional logo geometry (BLOCKERS #1).
+- **Database Health & Live Submission**: PostgreSQL is not running in the local verification environment; `/api/health` returned `500`, and `tests/e2e/site.spec.ts` `webServer` (port `3000` occupied by an external process) could not run `POST /api/contact` end-to-end DB insertion.
+- **Cross-Browser & Lighthouse**: `E2E_ALL_BROWSERS=1` (Firefox, WebKit), Lighthouse CLI audits, and physical mobile device testing have not been executed.
+- **Video Screen Recording**: Browser video recording was unavailable (Chrome DevTools MCP could not attach); key-frame PNGs were captured via Playwright instead.

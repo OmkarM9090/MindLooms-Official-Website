@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/sections/Hero";
-import { Philosophy } from "@/components/sections/Philosophy";
-import { ProductWalkthrough } from "@/components/sections/ProductWalkthrough";
-import { ImmersiveExperience } from "@/components/sections/ImmersiveExperience";
-import { TechShowcase } from "@/components/sections/TechShowcase";
-import { WhyMindlooms } from "@/components/sections/WhyMindlooms";
-import { Process } from "@/components/sections/Process";
-import { Vision } from "@/components/sections/Vision";
-import { Faq } from "@/components/sections/Faq";
-import { ContactSection } from "@/components/sections/ContactSection";
+import { Hero } from "@/features/hero/Hero";
+import { ProductWalkthrough } from "@/features/society-management/ProductWalkthrough";
+import { ImmersiveExperience } from "@/features/immersive-experiences/ImmersiveExperience";
+import { WhyMindlooms } from "@/features/why-mindlooms/WhyMindlooms";
+import { Process } from "@/features/working-process/Process";
+import { ContactSection } from "@/features/contact/ContactSection";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -17,18 +13,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/**
+ * Homepage — 7 primary areas:
+ * 1. Hero
+ * 2. Society Management SaaS (protected)
+ * 3. Immersive 3D Experiences (protected)
+ * 4. Why Mindlooms (consolidated)
+ * 5. How We Work (compact 3-stage process)
+ * 6. Contact + Compact FAQ
+ * 7. Footer (rendered by RootLayout)
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <Philosophy />
       <ProductWalkthrough />
       <ImmersiveExperience />
-      <TechShowcase />
       <WhyMindlooms />
       <Process />
-      <Vision />
-      <Faq />
       <ContactSection />
     </>
   );

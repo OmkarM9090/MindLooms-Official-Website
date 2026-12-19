@@ -47,7 +47,6 @@ const go = async (sel, offsetFrac = 0, name, wait = 1400) => {
   await page.waitForTimeout(wait);
   await shot(name);
 };
-await go("#philosophy", 0.05, "philosophy");
 await go("#platform", 0.02, "platform-1");
 if (profile === "desktop") {
   await go("#platform > div", 0.5, "platform-3");
@@ -61,13 +60,10 @@ if (profile === "desktop") {
 } else {
   await go("#experiences > div:nth-of-type(2)", 0.0, "exp-1");
 }
-await go("#technology", 0.25, "tech", 1800);
 await go("#why", 0.0, "why");
-await go("#process", 0.12, "process", 1600);
-await go("#process", 0.6, "process-2", 1600);
-await go("#vision", 0.0, "vision");
-await go("#faq", 0.0, "faq");
+await go("#process", 0.0, "process", 1400);
 await go("#contact", 0.0, "contact");
+await go("#faq", 0.0, "faq");
 await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 await page.waitForTimeout(800);
 await shot("footer");

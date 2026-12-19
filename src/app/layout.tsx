@@ -6,7 +6,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Intro } from "@/components/motion/Intro";
+import { Intro } from "@/features/brand-reveal/Intro";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { contactInfo, site } from "@/config/site";
 

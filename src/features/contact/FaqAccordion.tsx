@@ -10,7 +10,7 @@ const loadFeatures = () => import("@/lib/motion-features").then((mod) => mod.def
 type Item = { readonly q: string; readonly a: string };
 
 /** Accessible accordion: real buttons, aria-expanded/controls, region panels. Motion animates height + opacity only here. */
-export function FaqList({ items }: { items: ReadonlyArray<Item> }) {
+export function FaqAccordion({ items }: { items: ReadonlyArray<Item> }) {
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
 

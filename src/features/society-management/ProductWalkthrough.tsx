@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { ButtonLink } from "@/components/ui/Button";
-import { ProductDashboard, WALKTHROUGH_STEPS } from "@/components/sections/ProductDashboard";
+import { ProductDashboard, WALKTHROUGH_STEPS } from "./ProductDashboard";
 import { cn } from "@/lib/cn";
 
 const AUDIENCES = [
