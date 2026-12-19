@@ -13,6 +13,12 @@ next-env.d.ts
 # env files
 .env
 .env*.local
+.dev.vars
+
+# cloudflare / opennext
+/.open-next/
+/.wrangler/
+cloudflare-env.d.ts
 
 # debug
 npm-debug.log*

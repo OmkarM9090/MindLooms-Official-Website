@@ -1,0 +1,11 @@
+# Local Cloudflare Worker runtime variables (never commit .dev.vars)
+# Copy to .dev.vars for local `npm run preview:cf` testing.
+
+NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787
+CONTACT_PROVIDER=webhook
+CONTACT_WEBHOOK_URL=http://127.0.0.1:8787/api/health
+# Or for Resend (zero-cost tier: 100 emails/day, 3,000/month):
+# CONTACT_PROVIDER=resend
+# RESEND_API_KEY=re_xxxxxxxxx
+# CONTACT_TO_EMAIL=hello@example.com
+# CONTACT_FROM_EMAIL=website@example.com
