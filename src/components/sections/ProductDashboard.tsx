@@ -150,14 +150,14 @@ export function ProductDashboard({ step }: { step: number }) {
   const current = WALKTHROUGH_STEPS[step];
   return (
     <figure className="m-0">
-      <div className="overflow-hidden rounded-lg border border-line bg-white text-obsidian shadow-float" data-theme="white">
+      <div className="overflow-hidden rounded-lg border border-line bg-white text-ink shadow-float" data-theme="white">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Activity size={16} className="shrink-0 text-cobalt" aria-hidden="true" />
+            <Activity size={16} className="shrink-0 text-mineral" aria-hidden="true" />
             <p className="truncate font-display text-[0.9375rem] font-semibold tracking-[-0.015em]">Sample Society<span className="hidden sm:inline"> · Tower B</span></p>
           </div>
-          <p className="mono-label shrink-0 rounded-xs bg-warning-bg px-2 py-1 text-warning">Concept · sample data</p>
+          <p className="mono-label shrink-0 rounded-xs bg-sage/60 px-2 py-1 text-mineral">Concept · sample data</p>
         </div>
 
         <div className="grid md:grid-cols-[10.5rem_1fr]">
@@ -171,15 +171,15 @@ export function ProductDashboard({ step }: { step: number }) {
                   key={name}
                   className={cn(
                     "flex min-h-9 items-center gap-2.5 rounded-xs px-2.5 text-[0.875rem] transition-colors duration-500",
-                    primary ? "bg-white font-medium text-cobalt shadow-raise" : involved ? "text-obsidian" : "text-muted",
+                    primary ? "bg-white font-medium text-ink shadow-raise" : involved ? "text-ink" : "text-muted",
                   )}
                 >
-                  <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={16} strokeWidth={1.75} className={primary ? "text-copper-dark" : undefined} aria-hidden="true" />
                   {name}
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "ml-auto h-1.5 w-1.5 rounded-full bg-azure transition-opacity duration-500",
+                      "ml-auto h-1.5 w-1.5 rounded-full bg-mineral transition-opacity duration-500",
                       involved ? "opacity-100" : "opacity-0",
                     )}
                   />
@@ -210,7 +210,7 @@ export function ProductDashboard({ step }: { step: number }) {
                       <span aria-hidden="true" className="absolute right-1/2 top-[19px] h-px w-full bg-line">
                         <span
                           className={cn(
-                            "block h-full origin-left bg-azure transition-transform duration-700 ease-[var(--ease-loom)]",
+                            "block h-full origin-left bg-mineral transition-transform duration-700 ease-[var(--ease-loom)]",
                             step >= i ? "scale-x-100" : "scale-x-0",
                           )}
                         />
@@ -220,9 +220,9 @@ export function ProductDashboard({ step }: { step: number }) {
                       className={cn(
                         "relative z-10 flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-500",
                         step === i
-                          ? "border-cobalt bg-cobalt text-white"
+                          ? "border-ink bg-ink text-white"
                           : reached
-                            ? "border-azure bg-white text-cobalt"
+                            ? "border-mineral bg-sage/50 text-mineral"
                             : "border-line bg-white text-muted",
                       )}
                     >
@@ -231,7 +231,7 @@ export function ProductDashboard({ step }: { step: number }) {
                     <span
                       className={cn(
                         "mt-2 text-[0.8125rem] leading-tight transition-colors duration-500",
-                        step === i ? "font-medium text-obsidian" : "text-muted",
+                        step === i ? "font-medium text-ink" : "text-muted",
                       )}
                     >
                       {s.short}
@@ -252,8 +252,8 @@ export function ProductDashboard({ step }: { step: number }) {
                     step === i ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
                   )}
                 >
-                  <p className="mb-2 flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt">
-                    <span className="inline-block h-px w-5 bg-cobalt" aria-hidden="true" />
+                  <p className="mb-2 flex items-center gap-2 text-[0.8125rem] font-medium text-copper-dark">
+                    <span className="inline-block h-px w-5 bg-copper" aria-hidden="true" />
                     {i + 1}. {s.label}
                   </p>
                   <Detail step={i} />

@@ -145,7 +145,7 @@ export function ImmersiveExperience() {
         </div>
       </div>
 
-      <div ref={track} className="lg:motion-safe:h-[430vh]">
+      <div ref={track} className="lg:motion-safe:h-[290vh]">
         <div className="relative lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:h-screen">
           {/* Visual stage */}
           <div className="relative aspect-[4/3] w-full overflow-hidden border-y border-line bg-bg sm:aspect-[16/9] lg:motion-safe:absolute lg:motion-safe:inset-0 lg:motion-safe:aspect-auto lg:motion-safe:border-0">
@@ -172,11 +172,11 @@ export function ImmersiveExperience() {
                     aria-expanded={openHotspot === h.id}
                     onClick={() => setOpenHotspot(openHotspot === h.id ? null : h.id)}
                     className={cn(
-                      "absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-obsidian/60 transition-opacity duration-500",
+                      "absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-bg/80 transition-opacity duration-500",
                       showHotspots ? "pointer-events-auto opacity-100 data-[front='0']:opacity-0" : "opacity-0",
                     )}
                   >
-                    <span className={cn("block h-2.5 w-2.5 rounded-full", openHotspot === h.id ? "bg-white" : "bg-azure")} />
+                    <span className={cn("block h-2.5 w-2.5 rounded-full", openHotspot === h.id ? "bg-white" : "bg-copper-soft")} />
                   </button>
                 ))}
               </div>
@@ -242,7 +242,7 @@ export function ImmersiveExperience() {
                           onClick={() => setInquiry(o)}
                           className={cn(
                             "min-h-11 rounded-sm border px-3.5 text-[0.9375rem] transition-colors",
-                            inquiry === o ? "border-white bg-white text-obsidian" : "border-line-strong hover:border-white",
+                            inquiry === o ? "border-fg bg-fg text-bg" : "border-line-strong hover:border-fg",
                           )}
                         >
                           {o}
@@ -286,7 +286,7 @@ export function ImmersiveExperience() {
             </ol>
             <div aria-hidden="true" className="mt-4 hidden gap-1.5 lg:motion-safe:flex lg:motion-safe:max-w-md">
               {STAGES.map((s, i) => (
-                <span key={s.title} className={cn("h-px flex-1 transition-colors duration-500", i <= stage ? "bg-azure" : "bg-line-strong")} />
+                <span key={s.title} className={cn("h-px flex-1 transition-colors duration-500", i <= stage ? "bg-copper-soft" : "bg-line-strong")} />
               ))}
             </div>
           </div>

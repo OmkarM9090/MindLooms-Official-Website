@@ -88,9 +88,9 @@ export function TechShowcase() {
           const [x, y, r] = NODES[i].from;
           tl.from(n, { x, y, rotation: r, opacity: 0.55, duration: 1 }, i * 0.03);
         });
-        tl.to(lines, { strokeDashoffset: 0, duration: 0.7, stagger: 0.05, ease: "power2.out" }, 0.9)
-          .from(hubEl, { scale: 0.86, duration: 0.6 }, 1.1)
-          .fromTo("[data-outcome]", { opacity: 0.35 }, { opacity: 1, duration: 0.5, stagger: 0.12 }, 1.3);
+        tl.to(lines, { strokeDashoffset: 0, duration: 0.7, stagger: 0.04, ease: "power2.out" }, 0.45)
+          .from(hubEl, { scale: 0.9, duration: 0.5 }, 0.6)
+          .fromTo("[data-outcome]", { opacity: 0.4 }, { opacity: 1, duration: 0.5, stagger: 0.1 }, 0.8);
       });
 
       return () => ro.disconnect();
@@ -125,16 +125,16 @@ export function TechShowcase() {
                 data-line
                 pathLength={1}
                 strokeWidth={active === i ? 2 : 1}
-                className={cn("transition-[stroke,stroke-width] duration-300", active === i ? "stroke-cobalt" : "stroke-azure/60")}
+                className={cn("transition-[stroke,stroke-width] duration-300", active === i ? "stroke-copper" : "stroke-line-strong")}
               />
             ))}
           </svg>
 
           <div
             ref={hub}
-            className="absolute left-1/2 top-1/2 z-10 flex h-[7.5rem] w-[7.5rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-full border border-cobalt bg-bg shadow-raise"
+            className="absolute left-1/2 top-1/2 z-10 flex h-[7.5rem] w-[7.5rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-full border border-copper-dark/40 bg-bg shadow-raise"
           >
-            <LogoMark className="h-9 w-9" />
+            <LogoMark className="h-6 w-auto" />
             <span className="mono-label text-center leading-tight text-fg">One system</span>
           </div>
 
@@ -153,7 +153,7 @@ export function TechShowcase() {
                   onClick={() => setActive(active === i ? null : i)}
                   className={cn(
                     "flex min-h-11 items-center gap-2.5 whitespace-nowrap rounded-sm border bg-bg px-2.5 py-2.5 text-left text-[0.875rem] font-medium transition-colors md:px-4 md:text-[0.9375rem]",
-                    active === i ? "border-cobalt text-cobalt" : "border-line-strong text-fg hover:border-fg",
+                    active === i ? "border-fg bg-fg text-bg" : "border-line-strong text-fg hover:border-fg",
                   )}
                 >
                   <Icon size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />

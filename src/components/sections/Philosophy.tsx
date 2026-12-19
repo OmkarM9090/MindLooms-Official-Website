@@ -1,7 +1,7 @@
 const STRANDS = [
-  { y: 36, color: "#101828", phase: 0 },
-  { y: 100, color: "#1746D1", phase: (Math.PI * 2) / 3 },
-  { y: 164, color: "#4A78FF", phase: (Math.PI * 4) / 3 },
+  { y: 36, color: "#111111", phase: 0 },
+  { y: 100, color: "#A85D3A", phase: (Math.PI * 2) / 3 },
+  { y: 164, color: "#526B60", phase: (Math.PI * 4) / 3 },
 ] as const;
 
 /** Three strands converge, then braid into a single woven line. */
@@ -17,17 +17,17 @@ function strandPath(y0: number, phase: number) {
 const PILLARS = [
   {
     title: "Engineering",
-    color: "bg-obsidian",
+    color: "bg-ink",
     text: "Reliable systems, clear architecture and software that is built to be maintained for years, not demos.",
   },
   {
     title: "Intelligence",
-    color: "bg-cobalt",
+    color: "bg-copper",
     text: "Automation and data used where they remove real friction for real people, never as decoration.",
   },
   {
     title: "Design",
-    color: "bg-azure",
+    color: "bg-mineral",
     text: "Interfaces and experiences that are understood quickly, felt deliberately and trusted immediately.",
   },
 ];

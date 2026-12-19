@@ -26,7 +26,7 @@ export type SceneBridge = {
   onFail: () => void;
 };
 
-const BG = "#101828";
+const BG = "#1C1D1B";
 
 const CAM_POS = [
   new THREE.Vector3(31, 17, 35), // 1 exterior reveal
@@ -88,7 +88,7 @@ function Tower({ position, size, floors, seed }: { position: [number, number, nu
           o.updateMatrix();
           p.setMatrixAt(i, o.matrix);
           const t = r();
-          c.set(t < 0.26 ? "#FFD79A" : t < 0.33 ? "#BFD3FF" : "#16213A");
+          c.set(t < 0.24 ? "#F5D7AD" : t < 0.34 ? "#DCE5DC" : "#25292B");
           p.setColorAt(i, c);
           i++;
         }
@@ -103,25 +103,25 @@ function Tower({ position, size, floors, seed }: { position: [number, number, nu
     <group position={position}>
       <mesh position={[0, height / 2, 0]}>
         <boxGeometry args={[size, height, size]} />
-        <meshStandardMaterial color="#CBD2DE" roughness={0.85} />
+        <meshStandardMaterial color="#D6CFC2" roughness={0.82} />
       </mesh>
       <instancedMesh ref={slabs} args={[undefined, undefined, floors]}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#EEF1F6" roughness={0.9} />
+        <meshStandardMaterial color="#F5F3EF" roughness={0.88} />
       </instancedMesh>
       <instancedMesh ref={panes} args={[undefined, undefined, floors * 8]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
-      {/* roof slab + a thin azure edge light — the one accent */}
+      {/* roof slab + warm bronze/champagne architectural trim */}
       <mesh position={[0, height + 0.03, 0]}>
         <boxGeometry args={[size + 0.3, 0.08, size + 0.3]} />
-        <meshStandardMaterial color="#8C97AB" roughness={0.9} />
+        <meshStandardMaterial color="#8E897F" roughness={0.75} metalness={0.25} />
       </mesh>
       {([[0, 1], [0, -1], [1, 0], [-1, 0]] as const).map(([ax, az]) => (
         <mesh key={`${ax}${az}`} position={[ax * (size / 2 + 0.15), height + 0.1, az * (size / 2 + 0.15)]}>
-          <boxGeometry args={[az !== 0 ? size + 0.3 : 0.07, 0.07, ax !== 0 ? size + 0.3 : 0.07]} />
-          <meshBasicMaterial color="#4A78FF" toneMapped={false} />
+          <boxGeometry args={[az !== 0 ? size + 0.3 : 0.06, 0.06, ax !== 0 ? size + 0.3 : 0.06]} />
+          <meshBasicMaterial color="#D9C5AA" toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -161,7 +161,7 @@ function Trees() {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, spots.length]}>
       <coneGeometry args={[0.62, 1.8, 7]} />
-      <meshStandardMaterial color="#27403F" roughness={1} flatShading />
+      <meshStandardMaterial color="#42584E" roughness={0.95} flatShading />
     </instancedMesh>
   );
 }
@@ -172,58 +172,58 @@ function Site() {
       {/* ground + site plate */}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[140, 48]} />
-        <meshStandardMaterial color="#0D1524" roughness={1} />
+        <meshStandardMaterial color="#181917" roughness={1} />
       </mesh>
-      <gridHelper args={[160, 80, "#1D2B45", "#15213A"]} position={[0, 0.01, 0]} />
+      <gridHelper args={[160, 80, "#333530", "#242622"]} position={[0, 0.01, 0]} />
       <mesh position={[0, 0.06, 0]}>
         <boxGeometry args={[40, 0.12, 22]} />
-        <meshStandardMaterial color="#1A2438" roughness={0.95} />
+        <meshStandardMaterial color="#242522" roughness={0.95} />
       </mesh>
       {/* street */}
       <mesh position={[0, 0.03, 14.5]}>
         <boxGeometry args={[80, 0.06, 4.4]} />
-        <meshStandardMaterial color="#0A101C" roughness={1} />
+        <meshStandardMaterial color="#151614" roughness={1} />
       </mesh>
       <mesh position={[0, 0.07, 14.5]}>
         <boxGeometry args={[80, 0.01, 0.08]} />
-        <meshBasicMaterial color="#5B667B" />
+        <meshBasicMaterial color="#62645F" />
       </mesh>
-      {/* podium */}
+      {/* natural stone podium */}
       <mesh position={[0, 0.72, 0.5]}>
         <boxGeometry args={[25, 1.2, 14]} />
-        <meshStandardMaterial color="#B9C1CF" roughness={0.9} />
+        <meshStandardMaterial color="#B9B2A6" roughness={0.9} />
       </mesh>
       <mesh position={[0, 1.34, 0.5]}>
         <boxGeometry args={[25.3, 0.12, 14.3]} />
-        <meshStandardMaterial color="#E4E7EC" roughness={0.9} />
+        <meshStandardMaterial color="#E3E1DB" roughness={0.88} />
       </mesh>
-      {/* podium edge light */}
+      {/* podium bronze edge trim */}
       <mesh position={[0, 1.44, 7.62]}>
-        <boxGeometry args={[25.3, 0.08, 0.08]} />
-        <meshBasicMaterial color="#4A78FF" toneMapped={false} />
+        <boxGeometry args={[25.3, 0.06, 0.06]} />
+        <meshBasicMaterial color="#C48A67" toneMapped={false} />
       </mesh>
-      {/* amenity: pool + deck */}
+      {/* amenity: natural mineral-toned pool + stone deck */}
       <mesh position={[-3.2, 1.42, 4.4]}>
         <boxGeometry args={[8.4, 0.05, 3.2]} />
-        <meshStandardMaterial color="#17348F" emissive="#1746D1" emissiveIntensity={0.45} roughness={0.2} />
+        <meshStandardMaterial color="#3E5650" metalness={0.3} roughness={0.18} />
       </mesh>
       <mesh position={[-3.2, 1.41, 4.4]}>
         <boxGeometry args={[9.2, 0.04, 4]} />
-        <meshStandardMaterial color="#9AA4B6" roughness={1} />
+        <meshStandardMaterial color="#C9C7C0" roughness={0.95} />
       </mesh>
       {/* entrance canopy */}
       <mesh position={[5.5, 2.5, 7.4]}>
         <boxGeometry args={[5, 0.14, 2.4]} />
-        <meshStandardMaterial color="#F7F8FA" roughness={0.8} />
+        <meshStandardMaterial color="#FAF9F6" roughness={0.75} />
       </mesh>
       <mesh position={[5.5, 2.43, 8.6]}>
-        <boxGeometry args={[5, 0.06, 0.06]} />
-        <meshBasicMaterial color="#4A78FF" toneMapped={false} />
+        <boxGeometry args={[5, 0.05, 0.05]} />
+        <meshBasicMaterial color="#C48A67" toneMapped={false} />
       </mesh>
       {[3.2, 7.8].map((x) => (
         <mesh key={x} position={[x, 1.95, 7.4]}>
           <boxGeometry args={[0.16, 1.1, 0.16]} />
-          <meshStandardMaterial color="#D0D5DD" roughness={0.8} />
+          <meshStandardMaterial color="#D9C5AA" roughness={0.6} metalness={0.35} />
         </mesh>
       ))}
     </group>
@@ -323,9 +323,9 @@ export default function ArchScene({ bridge }: { bridge: SceneBridge }) {
     >
       <color attach="background" args={[BG]} />
       <fog attach="fog" args={[BG, 45, 120]} />
-      <hemisphereLight args={["#9FB4E8", "#0C1424", 0.95]} />
-      <directionalLight position={[-22, 26, 18]} intensity={2.1} color="#FFE6C7" />
-      <directionalLight position={[24, 10, 22]} intensity={0.55} color="#7A9DFF" />
+      <hemisphereLight args={["#F5F3EF", "#1C1D1B", 0.95]} />
+      <directionalLight position={[-22, 26, 18]} intensity={2.1} color="#FFF0DA" />
+      <directionalLight position={[24, 10, 22]} intensity={0.65} color="#D9C5AA" />
 
       <Site />
       <Tower position={[-5.5, 1.4, -2.5]} size={7} floors={24} seed={3} />

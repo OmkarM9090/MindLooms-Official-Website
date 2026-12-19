@@ -57,7 +57,7 @@ export function MobileNav({ pathname }: { pathname: string }) {
         onClick={(e) => {
           if (e.target === dialogRef.current) setOpen(false);
         }}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-fg open:flex open:flex-col backdrop:bg-obsidian/40"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-fg open:flex open:flex-col backdrop:bg-ink/40"
       >
         <LazyMotion features={loadFeatures}>
           <div className="wrap flex h-16 shrink-0 items-center justify-between">

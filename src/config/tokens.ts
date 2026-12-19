@@ -1,26 +1,42 @@
 /**
- * Mindlooms design tokens (TypeScript mirror).
+ * Mindlooms design tokens — Mineral & Copper (TypeScript mirror).
  * CSS tokens live in src/app/globals.css (@theme). Values here exist for JS consumers
  * (GSAP, Three.js, OG image) and must be kept in sync with the CSS.
  */
 
 export const colors = {
-  cobalt: "#1746D1", // Royal Cobalt — primary
-  cobaltHover: "#1239A8",
-  cobaltActive: "#0E2D87",
-  azure: "#4A78FF", // Secondary Blue — motion + decorative accents
-  azureSoft: "#A9C0FF",
-  obsidian: "#101828",
-  obsidian800: "#182230",
-  obsidian700: "#1D2939",
-  obsidian600: "#344054",
-  porcelain: "#F7F8FA",
-  white: "#FFFFFF",
-  muted: "#667085", // Secondary text (4.5:1+ on white and porcelain)
-  mutedOnDark: "#98A2B3",
-  success: "#067647",
-  warning: "#B54708",
-  error: "#B42318",
+  // Base surfaces
+  bgMain: "#FFFFFF",
+  black: "#111111",
+  warmPorcelain: "#F5F3EF",
+  elevatedLight: "#FAF9F6",
+  deepCarbon: "#1C1D1B",
+  elevatedDark: "#292B28",
+
+  // Complementary creative colours
+  copper: "#A85D3A",
+  copperDark: "#85462B",
+  copperSoft: "#C48A67",
+  champagne: "#D9C5AA",
+  mineralGreen: "#526B60",
+  softSage: "#DCE5DC",
+
+  // Typography
+  textPrimary: "#111111",
+  textSecondary: "#414440",
+  textMuted: "#62645F",
+  textInverse: "#FAFAF8",
+  textInverseSecondary: "#C5C7C1",
+
+  // Borders
+  borderLight: "#E3E1DB",
+  borderLightStrong: "#C9C7C0",
+  borderDark: "#41433E",
+
+  // Semantic states (functional only)
+  success: "#166534",
+  warning: "#92400E",
+  error: "#991B1B",
 } as const;
 
 export const breakpoints = {
@@ -42,13 +58,13 @@ export const mq = {
 
 export const motionTokens = {
   duration: {
-    instant: 0.12,
-    fast: 0.28,
-    base: 0.7,
-    slow: 1.0,
-    cinematic: 1.4,
+    instant: 0.14,
+    fast: 0.24,
+    base: 0.55,
+    slow: 0.8,
+    cinematic: 1.55,
   },
-  /** GSAP eases. One language: decisive entry (expo/power3 out), symmetrical for scrubbed state. */
+  /** GSAP eases. Controlled, precise, architectural. */
   ease: {
     out: "power3.out",
     expo: "expo.out",
@@ -56,13 +72,13 @@ export const motionTokens = {
     soft: "sine.inOut",
     linear: "none",
   },
-  stagger: { tight: 0.06, base: 0.09, loose: 0.14 },
-  distance: { sm: 16, md: 28, lg: 48 },
+  stagger: { tight: 0.05, base: 0.08, loose: 0.12 },
+  distance: { sm: 12, md: 24, lg: 40 },
 } as const;
 
 export const intro = {
   /** Hard cap after which the intro is removed no matter what (ms). */
-  hardTimeoutMs: 3000,
+  hardTimeoutMs: 2100,
   storageKey: "ml-intro",
   doneEvent: "ml:intro-done",
 } as const;
@@ -72,6 +88,6 @@ export const performanceBudget = {
   lcpMs: 2500,
   inpMs: 200,
   cls: 0.1,
-  initialJsKbGzip: 260, // measured 259 KB for "/" (target: trim further by deferring GSAP until idle)
+  initialJsKbGzip: 260,
   threeChunkKbGzip: 220,
 } as const;

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import {
-  LOGO_HALO_WIDTH,
+  LOGO_FULL_VIEWBOX,
   LOGO_PALETTE,
-  LOGO_STROKES,
-  LOGO_STROKE_WIDTH,
-  LOGO_VIEWBOX,
+  LOGO_SYMBOL_VIEWBOX,
+  SYMBOL_PATHS,
+  WORDMARK_PATHS,
   type LogoVariant,
 } from "./logo-geometry";
 
@@ -16,66 +16,64 @@ type MarkProps = {
   brandMark?: boolean;
 };
 
-/** The woven M symbol. Decorative by default; pair with a text label for context. */
+/** Official Mindlooms curved symbol (0 0 204 93). Decorative by default; pair with a text label for context. */
 export function LogoMark({ variant = "light", className, brandMark }: MarkProps) {
-  const palette = LOGO_PALETTE[variant];
+  const fill = LOGO_PALETTE[variant];
   return (
     <svg
-      viewBox={LOGO_VIEWBOX}
+      viewBox={LOGO_SYMBOL_VIEWBOX}
       className={cn("block", className)}
       aria-hidden="true"
       focusable="false"
-      fill="none"
-      strokeLinejoin="bevel"
+      fill={fill}
+      fillRule="evenodd"
       {...(brandMark ? { "data-brand-mark": "" } : {})}
     >
-      {LOGO_STROKES.map((s) => (
-        <g key={s.id} data-logo-stroke={s.id}>
-          {s.halo && (
-            <path
-              d={s.d}
-              pathLength={1}
-              data-halo=""
-              strokeWidth={LOGO_HALO_WIDTH}
-              style={{ stroke: "var(--c-logo-gap)" }}
-            />
-          )}
-          <path
-            d={s.d}
-            pathLength={1}
-            data-main=""
-            stroke={palette[s.tone]}
-            strokeWidth={LOGO_STROKE_WIDTH}
-          />
-        </g>
-      ))}
+      <path d={SYMBOL_PATHS.leading} />
+      <path d={SYMBOL_PATHS.arch} />
+      <path d={SYMBOL_PATHS.terminal} />
     </svg>
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+/** Complete official Mindlooms logo lock-up (symbol + lowercase wordmark with connected double-o). */
+export function LogoFull({ variant = "light", className }: { variant?: LogoVariant; className?: string }) {
+  const fill = LOGO_PALETTE[variant];
   return (
-    <span
-      className={cn(
-        "font-display text-[1.375rem] font-semibold leading-none tracking-[-0.045em]",
-        className,
-      )}
+    <svg
+      viewBox={LOGO_FULL_VIEWBOX}
+      className={cn("block h-7 w-auto", className)}
+      aria-hidden="true"
+      focusable="false"
+      fill={fill}
+      fillRule="evenodd"
     >
-      mindlooms
-    </span>
+      <path d={SYMBOL_PATHS.leading} />
+      <path d={SYMBOL_PATHS.arch} />
+      <path d={SYMBOL_PATHS.terminal} />
+      <path d={WORDMARK_PATHS.main} />
+      <path d={WORDMARK_PATHS.infinity} />
+    </svg>
   );
 }
 
-/** Header / footer brand lock-up. */
-export function BrandLink({ className, markClassName }: { className?: string; markClassName?: string }) {
+/** Header / footer brand lock-up using the exact official Mindlooms SVG. */
+export function BrandLink({
+  variant = "light",
+  className,
+  logoClassName,
+}: {
+  variant?: LogoVariant;
+  className?: string;
+  logoClassName?: string;
+}) {
   return (
     <Link
       href="/"
       aria-label="Mindlooms — home"
-      className={cn("inline-flex min-h-11 items-center gap-2.5 rounded-sm", className)}
+      className={cn("inline-flex min-h-11 items-center rounded-sm", className)}
     >
-      <LogoMark brandMark className={cn("h-8 w-8", markClassName)} />
-      <Wordmark />
+      <LogoFull variant={variant} className={cn("h-[26px] w-auto sm:h-[28px]", logoClassName)} />
     </Link>
   );
 }

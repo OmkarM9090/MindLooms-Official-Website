@@ -1,35 +1,21 @@
 "use client";
 
 import { useRef } from "react";
-import { LogoMark } from "@/components/brand/Logo";
-import { LOGO_PALETTE } from "@/components/brand/logo-geometry";
+import { LOGO_FULL_VIEWBOX, SYMBOL_PATHS, WORDMARK_PATHS } from "@/components/brand/logo-geometry";
 import { intro, motionTokens } from "@/config/tokens";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { site } from "@/config/site";
 
 /**
- * THE INTELLIGENCE LOOM — signature brand introduction.
- * Origin → Convergence → Weave → Identity → Continuation (hand-off into the header mark).
+ * BEYOND INFINITY — signature opening experience using the official Mindlooms reveal SVG.
  *
- * Built from the real logo geometry (src/components/brand/logo-geometry.ts), SVG + GSAP only.
- * No artificial wait: the page renders independently underneath; the overlay is removed by
- *   1) timeline completion (~1.6s), 2) tap/click/Escape, 3) a 3s JS hard timeout, and
- *   4) a CSS-only failsafe that hides the overlay even if JavaScript never runs.
- * Plays once per tab session; skipped for reduced motion, data-saver and low-power devices
- * (decided by the inline script in <head>, which sets html[data-intro]).
+ * Act 01 (0–250ms):   White/porcelain surface awakens with a momentary brushed-copper glint.
+ * Act 02 (250–600ms): `symbol-leading`, `symbol-arch`, and `symbol-terminal` fold into the exact Mindlooms symbol.
+ * Act 03 (600–950ms): `wordmark-main` + `wordmark-infinity` reveal with a continuous motion trace around the double-o.
+ * Act 04 (950–1300ms): Spatial aperture centered on the infinity connection expands to reveal the live website beneath.
+ * Act 05 (1300–1650ms): Aperture clears the viewport; hero settles in one continuous shot.
+ *
+ * Watchdog: 2100ms JS hard timeout + CSS failsafe + tap/Escape skip. Plays once per tab session.
  */
-
-const THREADS = [
-  "M-60 140 C 380 120, 560 520, 790 440",
-  "M-60 770 C 340 830, 560 380, 800 452",
-  "M1660 120 C 1220 160, 1040 520, 812 444",
-  "M1660 780 C 1260 760, 1040 360, 804 458",
-  "M420 -60 C 520 260, 700 330, 796 436",
-  "M1180 -60 C 1060 260, 900 330, 806 438",
-  "M560 960 C 640 700, 740 560, 798 462",
-  "M1040 960 C 960 700, 860 580, 802 464",
-];
-
 export function Intro() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -39,32 +25,41 @@ export function Intro() {
       const html = document.documentElement;
       if (!el || html.dataset.intro !== "play") return;
 
-      try {
-        sessionStorage.setItem(intro.storageKey, "1");
-      } catch {
-        /* storage unavailable: intro may replay, harmless */
-      }
-
       const q = gsap.utils.selector(el);
-      const markEl = el.querySelector<HTMLElement>("[data-intro-mark]")!;
-      const threads = q("[data-threads] path");
-      const mains = q("[data-logo-stroke] [data-main]");
-      const halos = q("[data-logo-stroke] [data-halo]");
-      const dash = [...threads, ...mains, ...halos];
+      const glint = el.querySelector<HTMLElement>("[data-intro-glint]")!;
+      const logoSvg = el.querySelector<SVGSVGElement>("[data-intro-logo]")!;
+      const symLead = el.querySelector<SVGPathElement>("#reveal-symbol-leading")!;
+      const symArch = el.querySelector<SVGPathElement>("#reveal-symbol-arch")!;
+      const symTerm = el.querySelector<SVGPathElement>("#reveal-symbol-terminal")!;
+      const wordMain = el.querySelector<SVGPathElement>("#reveal-wordmark-main")!;
+      const wordInf = el.querySelector<SVGPathElement>("#reveal-wordmark-infinity")!;
+      const infPulse = el.querySelector<SVGPathElement>("[data-infinity-pulse]")!;
+      const apertureHole = el.querySelector<SVGCircleElement>("[data-aperture-hole]")!;
 
       let finished = false;
       let handedOff = false;
+
+      const markSessionSeen = () => {
+        try {
+          sessionStorage.setItem(intro.storageKey, "1");
+        } catch {
+          /* storage unavailable */
+        }
+      };
+
       const finish = () => {
         if (finished) return;
         finished = true;
+        markSessionSeen();
         window.clearTimeout(hardTimeout);
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("keydown", onKey);
         html.dataset.intro = "done";
         if (!handedOff) window.dispatchEvent(new Event(intro.doneEvent));
         tl.kill();
-        gsap.killTweensOf([el, markEl]);
+        gsap.killTweensOf([el, glint, logoSvg, symLead, symArch, symTerm, wordMain, wordInf, infPulse, apertureHole]);
       };
+
       const onVisibility = () => document.hidden && finish();
       const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
       const hardTimeout = window.setTimeout(finish, intro.hardTimeoutMs);
@@ -72,61 +67,49 @@ export function Intro() {
       window.addEventListener("keydown", onKey);
       el.addEventListener("pointerdown", finish, { once: true });
 
-      gsap.set(dash, { strokeDasharray: 1, strokeDashoffset: 1 });
-      gsap.set(q("[data-intro-glow]"), { opacity: 0, scale: 0.7, transformOrigin: "50% 50%" });
-      gsap.set(q("[data-intro-word] span"), { yPercent: 115, opacity: 1 });
-      gsap.set(q("[data-intro-tag]"), { opacity: 0, y: 10 });
+      // Deterministic initial states
+      gsap.set(glint, { xPercent: -110, opacity: 0 });
+      gsap.set(logoSvg, { opacity: 1, scale: 1 });
+      gsap.set(symLead, { x: -34, y: 20, opacity: 0, transformOrigin: "50% 50%" });
+      gsap.set(symArch, { y: -26, scale: 0.92, opacity: 0, transformOrigin: "50% 50%" });
+      gsap.set(symTerm, { x: 28, y: 18, opacity: 0, transformOrigin: "50% 50%" });
+      gsap.set([wordMain, wordInf], { y: 14, opacity: 0 });
+      gsap.set(infPulse, { strokeDasharray: "0.24 1", strokeDashoffset: 1, opacity: 0 });
+      gsap.set(apertureHole, { attr: { r: 0 } });
 
       const handoff = () => {
         handedOff = true;
+        markSessionSeen();
         window.dispatchEvent(new Event(intro.doneEvent));
-        const target = document.querySelector<HTMLElement>("[data-brand-mark]");
-        const from = markEl.getBoundingClientRect();
-        const to = target?.getBoundingClientRect();
-        const fly = gsap.timeline({ onComplete: finish });
-        fly
-          .to(q("[data-intro-word] span, [data-intro-tag]"), { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" }, 0)
-          .to(q("[data-intro-bg]"), { opacity: 0, duration: 0.45, ease: "power1.inOut" }, 0.05)
-          .to(q("[data-intro-glow]"), { opacity: 0, duration: 0.3 }, 0);
-        if (to && to.width > 0) {
-          fly
-            .to(
-              markEl,
-              {
-                x: to.left + to.width / 2 - (from.left + from.width / 2),
-                y: to.top + to.height / 2 - (from.top + from.height / 2),
-                scale: to.width / from.width,
-                duration: 0.55,
-                ease: "expo.inOut",
-              },
-              0,
-            )
-            .to(mains.filter((_, i) => i % 2 === 0), { stroke: LOGO_PALETTE.light.a, duration: 0.4 }, 0.1)
-            .to(mains.filter((_, i) => i % 2 === 1), { stroke: LOGO_PALETTE.light.b, duration: 0.4 }, 0.1)
-            .to(markEl, { "--c-logo-gap": "#F7F8FA", duration: 0.4 }, 0.1);
-        } else {
-          fly.to(markEl, { opacity: 0, duration: 0.3 }, 0);
-        }
       };
 
-      const tl = gsap.timeline({ defaults: { ease: motionTokens.ease.out } });
+      const tl = gsap.timeline({
+        defaults: { ease: motionTokens.ease.out },
+        onComplete: finish,
+      });
+
       tl
-        // 1 · Origin — fine threads emerge from the edges
-        .to(q("[data-intro-glow]"), { opacity: 1, scale: 1, duration: 0.9, ease: "sine.out" }, 0)
-        // 2 · Convergence — threads travel along mathematical curves to a shared point
-        .to(threads, { strokeDashoffset: 0, duration: 0.52, ease: "power2.inOut", stagger: { each: 0.02, from: "random" } }, 0.02)
-        // 3 · The Weave — real logo strokes are drawn in weave order, halos reveal the over/under
-        .to(
-          q("[data-logo-stroke]").flatMap((g) => Array.from(g.querySelectorAll("path"))),
-          { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut", stagger: 0.045 },
-          0.42,
-        )
-        .to(threads, { opacity: 0, duration: 0.3, ease: "power1.out" }, 0.78)
-        // 4 · Identity — wordmark + tagline
-        .to(q("[data-intro-word] span"), { yPercent: 0, duration: 0.5, ease: "expo.out" }, 0.86)
-        .to(q("[data-intro-tag]"), { opacity: 1, y: 0, duration: 0.45 }, 0.96)
-        // 5 · Continuation — the completed symbol flies into the header mark
-        .add(handoff, 1.18);
+        // Act 01 (0–250ms): Brushed copper reflection sweeps across the warm porcelain surface
+        .to(glint, { opacity: 0.75, duration: 0.08 }, 0)
+        .to(glint, { xPercent: 120, duration: 0.45, ease: "power2.inOut" }, 0.02)
+        .to(glint, { opacity: 0, duration: 0.14 }, 0.34)
+
+        // Act 02 (220–600ms): Three symbol paths fold and interlock into the exact Mindlooms symbol
+        .to(symLead, { x: 0, y: 0, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.22)
+        .to(symArch, { y: 0, scale: 1, opacity: 1, duration: 0.36, ease: "expo.out" }, 0.28)
+        .to(symTerm, { x: 0, y: 0, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.34)
+
+        // Act 03 (600–950ms): Wordmark + continuous infinity loop trace on connected double-o
+        .to(wordMain, { y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.58)
+        .to(wordInf, { y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.62)
+        .to(infPulse, { opacity: 1, duration: 0.06 }, 0.68)
+        .to(infPulse, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut" }, 0.68)
+        .to(infPulse, { opacity: 0, duration: 0.12 }, 0.94)
+
+        // Act 04–05 (950–1600ms): Aperture expands from the infinity connection to reveal the live website
+        .add(handoff, 0.98)
+        .to(logoSvg, { scale: 1.06, opacity: 0, duration: 0.32, ease: "power2.in" }, 0.96)
+        .to(apertureHole, { attr: { r: 1200 }, duration: 0.58, ease: "expo.inOut" }, 0.98);
 
       return () => {
         finished = true;
@@ -134,49 +117,57 @@ export function Intro() {
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("keydown", onKey);
         el.removeEventListener("pointerdown", finish);
+        q("*");
       };
     },
     { scope: root },
   );
 
   return (
-    <div ref={root} className="intro" data-theme="dark" aria-hidden="true">
-      <div data-intro-bg className="absolute inset-0 bg-obsidian" />
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 1600 900"
-        preserveAspectRatio="xMidYMid slice"
-        fill="none"
-        focusable="false"
-      >
+    <div ref={root} className="intro" aria-hidden="true">
+      {/* Surface with expanding circular spatial aperture mask */}
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="intro-glow-grad" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#4A78FF" stopOpacity="0.2" />
-            <stop offset="1" stopColor="#4A78FF" stopOpacity="0" />
-          </radialGradient>
+          <mask id="beyond-infinity-mask">
+            <rect width="1600" height="900" fill="#FFFFFF" />
+            {/* Centered near the connected double-o infinity loop */}
+            <circle data-aperture-hole cx="905" cy="450" r="0" fill="#000000" />
+          </mask>
         </defs>
-        <circle data-intro-glow cx="800" cy="450" r="420" fill="url(#intro-glow-grad)" />
-        <g data-threads stroke="#4A78FF" strokeWidth="1.25" strokeLinecap="round">
-          {THREADS.map((d) => (
-            <path key={d} d={d} pathLength={1} />
-          ))}
-        </g>
+        <rect width="1600" height="900" fill="#FAF9F6" mask="url(#beyond-infinity-mask)" />
       </svg>
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 pb-[6vh]">
-        <div data-intro-mark className="h-[clamp(88px,13vw,148px)] w-[clamp(88px,13vw,148px)] will-change-transform">
-          <LogoMark variant="dark" className="h-full w-full" />
-        </div>
-        <div className="flex flex-col items-center gap-3 text-fg">
-          <div data-intro-word className="overflow-hidden pb-1">
-            <span className="block font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-none tracking-[-0.045em]">
-              mindlooms
-            </span>
-          </div>
-          <p data-intro-tag className="mono-label text-muted">
-            {site.tagline}
-          </p>
-        </div>
+      {/* Act 01: Momentary brushed-copper reflection */}
+      <div
+        data-intro-glint
+        className="pointer-events-none absolute inset-y-0 left-0 w-[45vw] -skew-x-12 bg-gradient-to-r from-transparent via-copper-soft/20 to-transparent will-change-transform"
+      />
+
+      {/* Act 02–03: Exact official animation-ready Mindlooms SVG */}
+      <div className="relative z-10 flex h-full w-full items-center justify-center px-6">
+        <svg
+          data-intro-logo
+          viewBox={LOGO_FULL_VIEWBOX}
+          className="h-auto w-[min(26rem,78vw)] will-change-transform"
+          fill="#111111"
+          fillRule="evenodd"
+        >
+          <path id="reveal-symbol-leading" d={SYMBOL_PATHS.leading} />
+          <path id="reveal-symbol-arch" d={SYMBOL_PATHS.arch} />
+          <path id="reveal-symbol-terminal" d={SYMBOL_PATHS.terminal} />
+          <path id="reveal-wordmark-main" d={WORDMARK_PATHS.main} />
+          <path id="reveal-wordmark-infinity" d={WORDMARK_PATHS.infinity} />
+          {/* Continuous copper motion accent tracing the connected double-o */}
+          <path
+            data-infinity-pulse
+            pathLength={1}
+            d="M 426.5 31 C 414 31, 412 61, 427 61 C 436 61, 443 48, 448 42 C 454 34, 461 31, 467 31 C 481 31, 483 61, 467 61 C 458 61, 452 52, 447 45 C 441 37, 434 31, 426.5 31 Z"
+            fill="none"
+            stroke="#A85D3A"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
     </div>
   );

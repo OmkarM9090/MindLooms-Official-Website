@@ -2,7 +2,7 @@
 
 | # | Item | Impact | Action |
 | - | --- | --- | --- |
-| 1 | **Approved Mindlooms logo not in repository** | Mark is provisional; wordmark is typeset | Provide the vector; replace `LOGO_STROKES` in `src/components/brand/logo-geometry.ts` (draw order = weave order) and `src/app/icon.svg` |
+| 1 | **Approved Mindlooms logo vector master not in repository** | Replaced the outdated blue M with a monochrome curved interconnected-fold mark + lowercase `mindlooms` wordmark; exact approved vector/high-res master still pending | Provide the approved SVG/master; replace `LOGO_STROKES` in `src/components/brand/logo-geometry.ts` and `src/app/icon.svg` |
 | 2 | **Verified contact email / socials** not supplied | Footer shows only "Send an inquiry" | Set `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LINKEDIN_URL`, etc. |
 | 3 | **Production email credentials** | Inquiries are stored in PostgreSQL (`inquiries` table); nobody is notified automatically | Set `CONTACT_PROVIDER=resend` + `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (verified sender domain), or `CONTACT_PROVIDER=webhook`. **Real email delivery has not been tested.** |
 | 4 | **Production domain** | Canonical/sitemap/OG default to `http://localhost:3000` | Set `NEXT_PUBLIC_SITE_URL` |

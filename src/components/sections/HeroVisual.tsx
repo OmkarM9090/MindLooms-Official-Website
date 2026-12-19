@@ -13,16 +13,16 @@ import { intro, motionTokens as T } from "@/config/tokens";
 
 const W = 84;
 const VERTICALS = [
-  { x: 110, tone: "obsidian" },
-  { x: 300, tone: "pearl" },
-  { x: 490, tone: "cobalt" },
-  { x: 680, tone: "obsidian" },
+  { x: 110, tone: "ceramic-black" },
+  { x: 300, tone: "ivory" },
+  { x: 490, tone: "copper" },
+  { x: 680, tone: "ceramic-black" },
 ] as const;
 const HORIZONTALS = [
-  { y: 130, tone: "pearl" },
-  { y: 320, tone: "obsidian" },
-  { y: 510, tone: "pearl" },
-  { y: 700, tone: "obsidian" },
+  { y: 130, tone: "ivory" },
+  { y: 320, tone: "ceramic-black" },
+  { y: 510, tone: "champagne" },
+  { y: 700, tone: "ceramic-black" },
 ] as const;
 
 const vPath = (x: number) => `M${x} -140 C ${x + 40} 200, ${x - 40} 580, ${x} 920`;
@@ -38,9 +38,9 @@ function Ribbon({ id, d, tone, dir }: { id: string; d: string; tone: string; dir
   const shade = dir === "v" ? "translate(29 0)" : "translate(0 29)";
   return (
     <g id={id}>
-      <path d={d} stroke="rgba(16,24,40,0.16)" strokeWidth={W + 2} />
+      <path d={d} stroke="rgba(12,12,12,0.16)" strokeWidth={W + 2} />
       <path d={d} stroke={`url(#${dir}-${tone})`} strokeWidth={W} />
-      <path d={d} stroke="rgba(16,24,40,0.16)" strokeWidth={16} transform={shade} />
+      <path d={d} stroke="rgba(12,12,12,0.16)" strokeWidth={16} transform={shade} />
       <path d={d} stroke={`url(#s-${dir})`} strokeWidth={20} transform={shift} />
     </g>
   );
@@ -61,8 +61,8 @@ export function HeroVisual() {
         const enter = () =>
           gsap.fromTo(
             sculpt,
-            { clipPath: "inset(0 0 0 100%)", scale: 1.07, autoAlpha: 0 },
-            { clipPath: "inset(0 0 0 0%)", scale: 1, autoAlpha: 1, duration: 1.6, ease: T.ease.expo },
+            { clipPath: "inset(0 0 0 100%)", scale: 1.04, autoAlpha: 0 },
+            { clipPath: "inset(0 0 0 0%)", scale: 1, autoAlpha: 1, duration: 0.85, ease: T.ease.expo },
           );
         gsap.set(sculpt, { autoAlpha: 0 });
         let removeListener = () => {};
@@ -120,8 +120,8 @@ export function HeroVisual() {
                 x2={10 + i * 11}
                 y1="0"
                 y2="400"
-                stroke={i % 7 === 0 ? "#4A78FF" : "#101828"}
-                strokeOpacity={i % 7 === 0 ? 0.5 : 0.1}
+                stroke={i % 7 === 0 ? "#A85D3A" : "#111111"}
+                strokeOpacity={i % 7 === 0 ? 0.36 : 0.08}
                 strokeWidth="0.6"
                 vectorEffect="non-scaling-stroke"
               />
@@ -145,39 +145,45 @@ export function HeroVisual() {
           >
             <defs>
               {/* Lengthwise satin falloff — vertical ribbons */}
-              <linearGradient id="v-obsidian" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
-                <stop offset="0" stopColor="#243247" />
-                <stop offset="0.38" stopColor="#0B1220" />
-                <stop offset="0.62" stopColor="#1D2939" />
-                <stop offset="1" stopColor="#101828" />
+              <linearGradient id="v-ceramic-black" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
+                <stop offset="0" stopColor="#292B28" />
+                <stop offset="0.38" stopColor="#111111" />
+                <stop offset="0.62" stopColor="#1C1D1B" />
+                <stop offset="1" stopColor="#111111" />
               </linearGradient>
-              <linearGradient id="v-pearl" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
+              <linearGradient id="v-ivory" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
                 <stop offset="0" stopColor="#FFFFFF" />
-                <stop offset="0.5" stopColor="#E4E7EC" />
-                <stop offset="1" stopColor="#FFFFFF" />
+                <stop offset="0.5" stopColor="#F5F3EF" />
+                <stop offset="1" stopColor="#FAF9F6" />
               </linearGradient>
-              <linearGradient id="v-cobalt" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
-                <stop offset="0" stopColor="#1239A8" />
-                <stop offset="0.45" stopColor="#2A5AEE" />
-                <stop offset="1" stopColor="#1746D1" />
+              <linearGradient id="v-copper" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
+                <stop offset="0" stopColor="#85462B" />
+                <stop offset="0.36" stopColor="#C48A67" />
+                <stop offset="0.65" stopColor="#A85D3A" />
+                <stop offset="1" stopColor="#85462B" />
               </linearGradient>
               <linearGradient id="s-v" gradientUnits="userSpaceOnUse" x1="0" y1="-140" x2="0" y2="920">
                 <stop offset="0" stopColor="#fff" stopOpacity="0" />
-                <stop offset="0.35" stopColor="#fff" stopOpacity="0.42" />
-                <stop offset="0.7" stopColor="#fff" stopOpacity="0.08" />
-                <stop offset="1" stopColor="#fff" stopOpacity="0.3" />
+                <stop offset="0.35" stopColor="#fff" stopOpacity="0.38" />
+                <stop offset="0.7" stopColor="#fff" stopOpacity="0.06" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0.28" />
               </linearGradient>
               {/* Horizontal ribbons */}
-              <linearGradient id="h-obsidian" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="920" y2="0">
-                <stop offset="0" stopColor="#101828" />
-                <stop offset="0.4" stopColor="#273449" />
-                <stop offset="0.7" stopColor="#0B1220" />
-                <stop offset="1" stopColor="#1D2939" />
+              <linearGradient id="h-ceramic-black" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="920" y2="0">
+                <stop offset="0" stopColor="#111111" />
+                <stop offset="0.4" stopColor="#292B28" />
+                <stop offset="0.7" stopColor="#111111" />
+                <stop offset="1" stopColor="#1C1D1B" />
               </linearGradient>
-              <linearGradient id="h-pearl" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="920" y2="0">
-                <stop offset="0" stopColor="#F2F4F7" />
+              <linearGradient id="h-ivory" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="920" y2="0">
+                <stop offset="0" stopColor="#F5F3EF" />
                 <stop offset="0.5" stopColor="#FFFFFF" />
-                <stop offset="1" stopColor="#DDE1E8" />
+                <stop offset="1" stopColor="#E3E1DB" />
+              </linearGradient>
+              <linearGradient id="h-champagne" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="920" y2="0">
+                <stop offset="0" stopColor="#E3E1DB" />
+                <stop offset="0.48" stopColor="#D9C5AA" />
+                <stop offset="1" stopColor="#C9C7C0" />
               </linearGradient>
               <linearGradient id="s-h" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="920" y2="0">
                 <stop offset="0" stopColor="#fff" stopOpacity="0.3" />
@@ -214,7 +220,7 @@ export function HeroVisual() {
               {/* pass 2 — weft ribbons, with their shadow where they cross over */}
               <g clipPath="url(#cells-odd)" filter="url(#soft)" opacity="0.5" transform="translate(7 9)">
                 {HORIZONTALS.map((h, j) => (
-                  <path key={j} d={hPath(h.y)} stroke="#101828" strokeWidth={W + 6} />
+                  <path key={j} d={hPath(h.y)} stroke="#0C0C0C" strokeWidth={W + 6} />
                 ))}
               </g>
               {HORIZONTALS.map((_, j) => (
@@ -224,7 +230,7 @@ export function HeroVisual() {
               <g clipPath="url(#cells-even)">
                 <g filter="url(#soft)" opacity="0.5" transform="translate(7 9)">
                   {VERTICALS.map((v, i) => (
-                    <path key={i} d={vPath(v.x)} stroke="#101828" strokeWidth={W + 6} />
+                    <path key={i} d={vPath(v.x)} stroke="#0C0C0C" strokeWidth={W + 6} />
                   ))}
                 </g>
                 {VERTICALS.map((_, i) => (
@@ -252,14 +258,14 @@ function Callout({ className, n, label, note, accent }: { className: string; n: 
   return (
     <div className={`absolute flex items-center gap-3 ${className}`}>
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full border bg-white font-mono text-[0.75rem] ${
-          accent ? "border-cobalt text-cobalt" : "border-obsidian/30 text-fg"
+        className={`flex h-9 w-9 items-center justify-center rounded-full border font-mono text-[0.75rem] ${
+          accent ? "border-copper bg-copper text-white" : "border-line-strong bg-white text-fg"
         }`}
       >
         {n}
       </span>
-      <span className="rounded-xs bg-white px-3 py-2 shadow-raise">
-        <span className="block font-display text-[0.9375rem] font-semibold leading-none tracking-[-0.02em]">{label}</span>
+      <span className="rounded-xs border border-line bg-white/95 px-3 py-2 shadow-raise">
+        <span className="block font-display text-[0.9375rem] font-semibold leading-none tracking-[-0.02em] text-fg">{label}</span>
         <span className="mt-1.5 block text-[0.8125rem] leading-none text-muted">{note}</span>
       </span>
     </div>

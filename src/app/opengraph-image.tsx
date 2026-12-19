@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LOGO_FULL_VIEWBOX, SYMBOL_PATHS, WORDMARK_PATHS } from "@/components/brand/logo-geometry";
 
 export const alt = "Mindlooms — Technology, thoughtfully woven.";
 export const size = { width: 1200, height: 630 };
@@ -14,28 +15,29 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#F7F8FA",
+          background: "#FFFFFF",
           padding: 80,
-          color: "#101828",
+          color: "#111111",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <svg width="72" height="72" viewBox="0 0 96 96" fill="none" strokeLinejoin="bevel">
-            <path d="M76 88 V14 L44 62" stroke="#4A78FF" strokeWidth="12" />
-            <path d="M20 88 V14 L52 62" stroke="#F7F8FA" strokeWidth="19" />
-            <path d="M20 88 V14 L52 62" stroke="#1746D1" strokeWidth="12" />
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <svg width="318" height="50" viewBox={LOGO_FULL_VIEWBOX} fill="#111111" fillRule="evenodd">
+            <path d={SYMBOL_PATHS.leading} />
+            <path d={SYMBOL_PATHS.arch} />
+            <path d={SYMBOL_PATHS.terminal} />
+            <path d={WORDMARK_PATHS.main} />
+            <path d={WORDMARK_PATHS.infinity} />
           </svg>
-          <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: -2 }}>mindlooms</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: -5, lineHeight: 0.98, maxWidth: 940 }}>
+          <div style={{ fontSize: 100, fontWeight: 700, letterSpacing: -4.5, lineHeight: 0.98, maxWidth: 940 }}>
             Technology, thoughtfully woven.
           </div>
-          <div style={{ fontSize: 30, color: "#667085" }}>
+          <div style={{ fontSize: 30, color: "#62645F" }}>
             Society management software · Immersive 3D websites · Intelligent automation
           </div>
         </div>
-        <div style={{ height: 6, width: 220, background: "#1746D1" }} />
+        <div style={{ height: 4, width: 220, background: "#A85D3A" }} />
       </div>
     ),
     size,

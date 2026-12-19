@@ -31,7 +31,7 @@ export function Process() {
               <div className="grid gap-8 lg:grid-cols-[minmax(0,10rem)_1fr_minmax(0,20rem)] lg:gap-12">
                 <p
                   aria-hidden="true"
-                  className="font-display text-[clamp(3.5rem,7vw,6rem)] font-semibold leading-none tracking-[-0.06em] text-cobalt"
+                  className="font-display text-[clamp(3.5rem,7vw,6rem)] font-semibold leading-none tracking-[-0.06em] text-copper-dark"
                 >
                   {s.n}
                 </p>
@@ -47,7 +47,7 @@ export function Process() {
                   <ul className="mt-4 flex flex-col gap-3">
                     {s.gets.map((g) => (
                       <li key={g} className="flex items-start gap-3 text-[0.9375rem]">
-                        <Check size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-cobalt" aria-hidden="true" />
+                        <Check size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-mineral" aria-hidden="true" />
                         {g}
                       </li>
                     ))}

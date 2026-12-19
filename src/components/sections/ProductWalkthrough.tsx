@@ -76,7 +76,7 @@ export function ProductWalkthrough() {
 
   return (
     <section id="platform" aria-labelledby="platform-title" className="relative bg-bg">
-      <div ref={track} className="lg:h-[300vh]">
+      <div ref={track} className="lg:h-[220vh]">
         <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:pt-[72px]">
           <div className="wrap w-full py-20 lg:py-0">
             <div className="grid-12 items-center gap-y-10">
@@ -92,7 +92,7 @@ export function ProductWalkthrough() {
 
                 <div className="relative mt-8 pl-6">
                   <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-px bg-line" />
-                  <span ref={progress} aria-hidden="true" className="absolute bottom-2 left-0 top-2 hidden w-px bg-cobalt lg:block" />
+                  <span ref={progress} aria-hidden="true" className="absolute bottom-2 left-0 top-2 hidden w-px bg-copper lg:block" />
                   <ol className="flex flex-col" aria-label="Walkthrough steps">
                     {WALKTHROUGH_STEPS.map((s, i) => (
                       <li key={s.label}>
@@ -151,7 +151,7 @@ export function ProductWalkthrough() {
       </div>
 
       {/* Practical benefits by role — an index, not a feature checklist */}
-      <div className="wrap pb-24 lg:pb-32 lg:pt-10">
+      <div className="wrap pb-16 lg:pb-24 lg:pt-8">
         <h3 data-fx="reveal" className="mono-label text-muted">
           Who it is built for
         </h3>

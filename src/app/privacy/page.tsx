@@ -58,7 +58,7 @@ export default function PrivacyPage() {
               <p data-hero className="lead mt-6">
                 A plain-language description of how this website handles personal data today.
               </p>
-              <p data-hero className="mt-8 rounded-sm border border-warning/40 bg-warning-bg p-4 text-[0.9375rem] text-obsidian">
+              <p data-hero className="mt-8 rounded-sm border border-warning/40 bg-warning-bg p-4 text-[0.9375rem] text-ink">
                 <strong className="font-semibold text-warning">Review pending.</strong> This notice describes the
                 site&rsquo;s current behaviour. Legal entity details and any jurisdiction-specific wording will be added
                 after a formal legal review.

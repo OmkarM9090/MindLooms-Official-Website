@@ -44,7 +44,7 @@ export default function SocietyManagementPage() {
       <section aria-label="Product status" className="pb-16 lg:pb-24">
         <div className="wrap">
           <div className="flex gap-4 rounded-md border border-warning/40 bg-warning-bg p-5 text-warning lg:max-w-3xl">
-            <p className="text-[0.9375rem] text-obsidian">
+            <p className="text-[0.9375rem] text-ink">
               <strong className="font-semibold text-warning">Status: in development.</strong> The platform is not live
               software yet. The modules below describe the planned ecosystem, and any interface shown on this site is a
               concept visualization with sample data. We are collecting pilot interest from societies, managers and

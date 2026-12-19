@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark, Wordmark } from "@/components/brand/Logo";
+import { BrandLink } from "@/components/brand/Logo";
 import { contactInfo, footerNav, site } from "@/config/site";
 
 function Column({ title, links }: { title: string; links: ReadonlyArray<{ label: string; href: string }> }) {
@@ -28,10 +28,7 @@ export function Footer() {
       <div className="wrap pb-[max(2rem,env(safe-area-inset-bottom))] pt-20 lg:pt-28">
         <div className="grid-12 gap-y-14">
           <div className="col-span-12 lg:col-span-4">
-            <Link href="/" aria-label="Mindlooms — home" className="inline-flex min-h-11 items-center gap-2.5">
-              <LogoMark variant="dark" className="h-10 w-10" />
-              <Wordmark className="text-[1.75rem]" />
-            </Link>
+            <BrandLink variant="dark" logoClassName="h-8 sm:h-9" />
             <p className="mt-6 max-w-sm text-[1rem] leading-relaxed text-muted">
               Intelligent software products and immersive digital experiences, built in India for businesses that are
               evolving.

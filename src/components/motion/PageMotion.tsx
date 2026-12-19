@@ -73,10 +73,10 @@ export function PageMotion() {
                     linesClass: "split-line",
                     autoSplit: true,
                     onSplit: (self) =>
-                      gsap.from(self.lines, { yPercent: 112, duration: 1.1, stagger: 0.09, ease: T.ease.expo, delay: 0.05 }),
+                      gsap.from(self.lines, { yPercent: 108, duration: 0.65, stagger: 0.05, ease: T.ease.expo }),
                   });
                 });
-                tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.95, stagger: 0.08 }, 0.12);
+                tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.045 }, 0.04);
               }),
             );
           }
@@ -91,9 +91,9 @@ export function PageMotion() {
                 autoSplit: true,
                 onSplit: (self) =>
                   gsap.from(self.lines, {
-                    yPercent: 112,
-                    duration: 1,
-                    stagger: 0.08,
+                    yPercent: 108,
+                    duration: 0.7,
+                    stagger: 0.06,
                     ease: T.ease.expo,
                     scrollTrigger: start(el, "top 88%"),
                   }),
@@ -125,16 +125,16 @@ export function PageMotion() {
 
           /* ---------- Simple entrances (used sparingly) ---------- */
           q('[data-fx="reveal"]').forEach((el) => {
-            gsap.from(el, { opacity: 0, y: T.distance.md, duration: T.duration.slow, scrollTrigger: start(el) });
+            gsap.from(el, { opacity: 0, y: T.distance.sm, duration: T.duration.base, scrollTrigger: start(el) });
           });
 
           q('[data-fx="stagger"]').forEach((el) => {
             gsap.from(Array.from(el.children), {
               opacity: 0,
-              y: T.distance.md,
-              duration: 0.85,
+              y: T.distance.sm,
+              duration: 0.65,
               stagger: T.stagger.base,
-              scrollTrigger: start(el, "top 84%"),
+              scrollTrigger: start(el, "top 85%"),
             });
           });
 
@@ -142,21 +142,21 @@ export function PageMotion() {
           q('[data-fx="cards"]').forEach((el) => {
             gsap.from(Array.from(el.children), {
               opacity: 0,
-              y: T.distance.lg,
-              scale: 0.94,
-              rotationX: desktop ? 8 : 0,
+              y: T.distance.md,
+              scale: 0.96,
+              rotationX: desktop ? 6 : 0,
               transformPerspective: 1000,
               transformOrigin: "50% 100%",
-              duration: 1.05,
-              stagger: T.stagger.loose,
+              duration: 0.75,
+              stagger: T.stagger.base,
               ease: T.ease.expo,
-              scrollTrigger: start(el, "top 82%"),
+              scrollTrigger: start(el, "top 84%"),
             });
           });
 
           /* ---------- Hairlines ---------- */
           q('[data-fx="rule"]').forEach((el) => {
-            gsap.from(el, { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: T.ease.expo, scrollTrigger: start(el, "top 92%") });
+            gsap.from(el, { scaleX: 0, transformOrigin: "left center", duration: 0.85, ease: T.ease.expo, scrollTrigger: start(el, "top 92%") });
           });
 
           /* ---------- SVG path drawing tied to scroll ---------- */

@@ -14,7 +14,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   locale: "en_IN",
   language: "en-IN",
-  themeColor: "#F7F8FA",
+  themeColor: "#FFFFFF",
 } as const;
 
 /** Verified contact details. Empty until configured via environment variables. */

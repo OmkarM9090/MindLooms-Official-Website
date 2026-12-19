@@ -52,7 +52,7 @@ export function ContactSection({ heading = "h2", source = "/" }: { heading?: "h1
           </div>
 
           <div className="col-span-12 lg:col-span-7">
-            <div data-theme="white" data-fx="reveal" className="rounded-lg border border-line bg-white p-6 text-obsidian shadow-raise sm:p-8 lg:p-10">
+            <div data-theme="white" data-fx="reveal" className="rounded-lg border border-line bg-white p-6 text-ink shadow-raise sm:p-8 lg:p-10">
               <LazyContactForm source={source} eager={heading === "h1"} />
             </div>
           </div>
