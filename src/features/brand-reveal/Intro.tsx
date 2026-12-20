@@ -89,27 +89,25 @@ export function Intro() {
       });
 
       tl
-        // Act 01 (0–250ms): Brushed copper reflection sweeps across the warm porcelain surface
-        .to(glint, { opacity: 0.75, duration: 0.08 }, 0)
-        .to(glint, { xPercent: 120, duration: 0.45, ease: "power2.inOut" }, 0.02)
-        .to(glint, { opacity: 0, duration: 0.14 }, 0.34)
+        // Stage 1 (0–450ms): Brushed copper reflection + precision symbol fold
+        .to(glint, { opacity: 0.78, duration: 0.08 }, 0)
+        .to(glint, { xPercent: 120, duration: 0.44, ease: "power2.inOut" }, 0.02)
+        .to(glint, { opacity: 0, duration: 0.14 }, 0.32)
+        .to(symLead, { x: 0, y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.16)
+        .to(symArch, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.22)
+        .to(symTerm, { x: 0, y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.28)
 
-        // Act 02 (220–600ms): Three symbol paths fold and interlock into the exact Mindlooms symbol
-        .to(symLead, { x: 0, y: 0, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.22)
-        .to(symArch, { y: 0, scale: 1, opacity: 1, duration: 0.36, ease: "expo.out" }, 0.28)
-        .to(symTerm, { x: 0, y: 0, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.34)
+        // Stage 2 (480–900ms): Wordmark + optical activation along connected double-o
+        .to(wordMain, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, 0.48)
+        .to(wordInf, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, 0.52)
+        .to(infPulse, { opacity: 1, duration: 0.06 }, 0.58)
+        .to(infPulse, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut" }, 0.58)
+        .to(infPulse, { opacity: 0, duration: 0.12 }, 0.86)
 
-        // Act 03 (600–950ms): Wordmark + continuous infinity loop trace on connected double-o
-        .to(wordMain, { y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.58)
-        .to(wordInf, { y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.62)
-        .to(infPulse, { opacity: 1, duration: 0.06 }, 0.68)
-        .to(infPulse, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut" }, 0.68)
-        .to(infPulse, { opacity: 0, duration: 0.12 }, 0.94)
-
-        // Act 04–05 (950–1600ms): Aperture expands from the infinity connection to reveal the live website
-        .add(handoff, 0.98)
-        .to(logoSvg, { scale: 1.06, opacity: 0, duration: 0.32, ease: "power2.in" }, 0.96)
-        .to(apertureHole, { attr: { r: 1200 }, duration: 0.58, ease: "expo.inOut" }, 0.98);
+        // Stage 3–5 (880–1480ms): Kinetic Surface emergence + aperture handoff to Optical Refraction Reveal
+        .add(handoff, 0.88)
+        .to(logoSvg, { scale: 1.05, opacity: 0, duration: 0.3, ease: "power2.in" }, 0.88)
+        .to(apertureHole, { attr: { r: 1200 }, duration: 0.58, ease: "expo.inOut" }, 0.9);
 
       return () => {
         finished = true;

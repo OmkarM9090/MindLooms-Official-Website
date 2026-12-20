@@ -2,6 +2,16 @@
 
 All notable changes to the Mindlooms corporate website are documented in this file.
 
+## [2.4.0] — Signature Creative Experience & Interactive Motion Engineering
+### Added
+- **Kinetic Surface Hero (`src/features/kinetic-surface/`)**: Replaced the hero thread artwork with a single-draw-call `InstancedMesh` field of beveled hexagonal micro-panels (`KineticCanvas.tsx`, `kinetic-shader.ts`) and a matching static SVG fallback (`KineticPoster.tsx`), featuring collective wave motion, damped desktop cursor tilt, non-blocking mobile touch copper ripples (`touch-action: pan-y`), and offscreen/tab-hide suspension.
+- **Footer Infinite Transfer + Liquid Chrome (`src/features/infinite-chrome-footer/InfiniteChromeLogo.tsx`)**: Localized metallic chrome & brushed-copper canvas clipped strictly to the official `0 0 592 93` Mindlooms SVG `Path2D` silhouette, circulating along the connected double-o infinity geometry on click/tap before restoring cleanly to `#FFFFFF`.
+- **The Meeting Portal (`src/features/meeting-portal/MeetingPortal.tsx`, `src/app/api/booking/`)**: Compact discovery-call entry card opening as a centered spatial dialog on desktop and a native bottom sheet on mobile, supporting live Cal.com v2 slots (`CAL_API_KEY` + `CAL_EVENT_TYPE_ID`), external booking links (`NEXT_PUBLIC_BOOKING_URL`), or honest inquiry-backed scheduling.
+
+### Changed
+- **Optical Refraction Reveal (`src/components/motion/PageMotion.tsx`)**: Upgraded SplitText line reveals (`data-hero-lines`, `data-fx="lines"`) to resolve from controlled optical blur and vertical refraction into razor-sharp typography.
+- **Intro Continuity (`src/features/brand-reveal/Intro.tsx`)**: Synchronized the aperture handoff (`0.88s`) directly into Kinetic Surface emergence and hero Optical Refraction Reveal.
+
 ## [2.3.0] — Mobile Experience, Product Positioning, Legal & SEO Finalization
 ### Added
 - **Mobile Horizontal Hero Deck (`src/features/hero/HeroTracks.tsx`)**: Horizontal snap-deck with Mineral & Copper breathing orbs, morphing pill indicator, and continuous GSAP kinetic ticker on `< lg` while preserving the 2-column desktop strip.

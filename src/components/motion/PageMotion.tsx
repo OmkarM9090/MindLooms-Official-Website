@@ -57,9 +57,10 @@ export function PageMotion() {
           const { motion, desktop } = ctx.conditions as { motion: boolean; desktop: boolean };
           if (!motion) return;
 
-          /* ---------- First viewport ---------- */
+          /* ---------- First viewport (Optical Refraction Reveal + coordinated hero entrance) ---------- */
           const heroItems = q("[data-hero]:not([data-hero-lines])");
           const heroLines = q("[data-hero-lines]");
+          const blurAmt = desktop ? "8px" : "4px";
           if (heroItems.length || heroLines.length) {
             gsap.set(heroItems, { autoAlpha: 0, y: T.distance.md });
             cleanups.push(
@@ -73,15 +74,36 @@ export function PageMotion() {
                     linesClass: "split-line",
                     autoSplit: true,
                     onSplit: (self) =>
-                      gsap.from(self.lines, { yPercent: 108, duration: 0.65, stagger: 0.05, ease: T.ease.expo }),
+                      gsap.fromTo(
+                        self.lines,
+                        {
+                          yPercent: 78,
+                          scaleY: 1.08,
+                          skewX: desktop ? -2 : -1.2,
+                          opacity: 0,
+                          filter: `blur(${blurAmt})`,
+                          transformOrigin: "0% 100%",
+                        },
+                        {
+                          yPercent: 0,
+                          scaleY: 1,
+                          skewX: 0,
+                          opacity: 1,
+                          filter: "blur(0px)",
+                          duration: desktop ? 0.88 : 0.76,
+                          stagger: 0.065,
+                          ease: T.ease.expo,
+                          clearProps: "filter,transform",
+                        },
+                      ),
                   });
                 });
-                tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.045 }, 0.04);
+                tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.045 }, 0.08);
               }),
             );
           }
 
-          /* ---------- Headings: masked line reveal ---------- */
+          /* ---------- Headings: Optical Refraction Reveal ---------- */
           q('[data-fx="lines"]').forEach((el) => {
             splits.push(
               SplitText.create(el, {
@@ -90,13 +112,29 @@ export function PageMotion() {
                 linesClass: "split-line",
                 autoSplit: true,
                 onSplit: (self) =>
-                  gsap.from(self.lines, {
-                    yPercent: 108,
-                    duration: 0.7,
-                    stagger: 0.06,
-                    ease: T.ease.expo,
-                    scrollTrigger: start(el, "top 88%"),
-                  }),
+                  gsap.fromTo(
+                    self.lines,
+                    {
+                      yPercent: 76,
+                      scaleY: 1.07,
+                      skewX: desktop ? -1.8 : -1,
+                      opacity: 0,
+                      filter: `blur(${blurAmt})`,
+                      transformOrigin: "0% 100%",
+                    },
+                    {
+                      yPercent: 0,
+                      scaleY: 1,
+                      skewX: 0,
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      duration: desktop ? 0.86 : 0.74,
+                      stagger: 0.065,
+                      ease: T.ease.expo,
+                      clearProps: "filter,transform",
+                      scrollTrigger: start(el, "top 88%"),
+                    },
+                  ),
               }),
             );
           });

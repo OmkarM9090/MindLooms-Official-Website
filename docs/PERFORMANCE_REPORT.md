@@ -33,7 +33,8 @@ Executed sequentially against `http://127.0.0.1:3002/` with HTTP pipelining `1`.
 - **Instancing & disposal**: Floor slabs, mullions, window panes, balcony railings, and trees use `InstancedMesh`. Procedural `CanvasTexture` bump maps and materials are disposed on unmount.
 - **GSAP lifecycle**: All timelines and `SplitText` instances are scoped via `useGSAP` + `gsap.matchMedia()` and cleaned up on route change.
 
-## 4. Chrome DevTools MCP Production Mobile Audit (2026-12-20)
+## 4. Chrome DevTools MCP Production Audit (2026-12-20, Signature Experience)
 
-- **Target:** `http://127.0.0.1:3100/` (`next start`, `390×844` mobile emulation, `deviceScaleFactor: 2`)
-- **Scores:** Accessibility **100**, Best Practices **100**, SEO **100** (`54` passed, `0` failed, `0` console errors, audit timing `4.73s`).
+- **Mobile (`http://127.0.0.1:3100/`, `390×844`, `deviceScaleFactor: 2`):** Accessibility **100**, Best Practices **100**, SEO **100**, Agentic Browsing **100** (`55` passed, `0` failed, `0` console errors, timing `7.71s`).
+- **Desktop (`http://127.0.0.1:3100/`, `1440×900`):** Accessibility **100**, Best Practices **100**, SEO **100**, Agentic Browsing **100** (`53` passed, `0` failed, `0` console errors, timing `8.84s`).
+- **GPU & Lifecycle Controls:** Kinetic Surface uses 1 `InstancedMesh` draw call (`208` panels desktop / `110` panels mobile) with `IntersectionObserver` + `visibilitychange` `frameloop="never"` suspension; Footer Infinite Chrome uses localized `Path2D` clipping and runs `requestAnimationFrame` only while active (`1.85s`).

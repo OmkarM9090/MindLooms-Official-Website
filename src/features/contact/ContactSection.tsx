@@ -1,5 +1,6 @@
 import { LazyContactForm } from "./LazyContactForm";
 import { FaqAccordion } from "./FaqAccordion";
+import { MeetingPortal } from "@/features/meeting-portal/MeetingPortal";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { faqs } from "@/config/content";
 import { contactInfo } from "@/config/site";
@@ -75,6 +76,7 @@ export function ContactSection({
           </div>
 
           <div className="col-span-12 lg:col-span-7">
+            <MeetingPortal />
             <div data-theme="white" data-fx="reveal" className="rounded-lg border border-line bg-white p-6 text-ink shadow-raise sm:p-8 lg:p-10">
               <LazyContactForm source={source} eager={heading === "h1"} />
             </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandLink } from "@/components/brand/Logo";
+import { InfiniteChromeLogo } from "@/features/infinite-chrome-footer/InfiniteChromeLogo";
 import { contactInfo, footerNav, site } from "@/config/site";
 
 function Column({ title, links }: { title: string; links: ReadonlyArray<{ label: string; href: string }> }) {
@@ -28,7 +28,7 @@ export function Footer() {
       <div className="wrap pb-[max(2rem,env(safe-area-inset-bottom))] pt-20 lg:pt-28">
         <div className="grid-12 gap-y-14">
           <div className="col-span-12 lg:col-span-4">
-            <BrandLink variant="dark" logoClassName="h-8 sm:h-9" />
+            <InfiniteChromeLogo />
             <p className="mt-6 max-w-sm text-[1rem] leading-relaxed text-muted">
               Intelligent software products and immersive digital experiences, built in India for businesses that are
               evolving.

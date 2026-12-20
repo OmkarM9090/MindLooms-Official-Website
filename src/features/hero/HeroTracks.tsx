@@ -206,7 +206,7 @@ export function HeroTracks() {
 
         {/* Morphing pill indicator + kinetic loom ticker */}
         <div className="mt-2.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Featured capabilities">
+          <div className="flex items-center gap-0.5" role="tablist" aria-label="Featured capabilities">
             {TRACKS.map((t, i) => (
               <button
                 key={t.num}
@@ -215,11 +215,16 @@ export function HeroTracks() {
                 aria-selected={activeIdx === i}
                 aria-label={`Show ${t.title}`}
                 onClick={() => scrollToCard(i)}
-                className={cn(
-                  "h-2 rounded-full transition-all duration-300",
-                  activeIdx === i ? "w-7 bg-ink" : "w-2 bg-line-strong",
-                )}
-              />
+                className="flex h-7 min-w-7 items-center justify-center px-1"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "block h-2 rounded-full transition-all duration-300",
+                    activeIdx === i ? "w-7 bg-ink" : "w-2 bg-line-strong",
+                  )}
+                />
+              </button>
             ))}
           </div>
 
