@@ -15,8 +15,8 @@ export const metadata = pageMetadata({
 const OFFERINGS = [
   {
     n: "01",
-    t: "Society management platform",
-    d: "Our first proprietary product — a connected platform for housing societies, property managers and developers. In development, with pilot interest open.",
+    t: "Mindlooms Property",
+    d: "Our flagship society management platform for housing societies, property managers and developers, available for demonstrations and guided onboarding.",
   },
   {
     n: "02",
@@ -52,7 +52,7 @@ export default function AboutPage() {
               <div className="bg-surface p-7 lg:p-9">
                 <p className="mono-label text-accent">Loom</p>
                 <p className="mt-4 text-[1.0625rem] text-fg/85">
-                  Interconnection and craftsmanship — weaving technology, design and business into something coherent.
+                  Interconnection and craftsmanship: weaving technology, design and business into something coherent.
                 </p>
               </div>
             </div>

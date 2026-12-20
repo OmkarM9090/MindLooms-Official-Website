@@ -103,6 +103,13 @@ function CameraRig({ bridge }: { bridge: SceneBridge }) {
   }, [bridge.lightingMode, bridge.cameraFocus, bridge.selectedFloor, invalidate]);
 
   useFrame((state, dt) => {
+    if (state.camera instanceof THREE.PerspectiveCamera) {
+      const targetFov = state.size.width < state.size.height ? 52 : 36;
+      if (state.camera.fov !== targetFov) {
+        state.camera.fov = targetFov;
+        state.camera.updateProjectionMatrix();
+      }
+    }
     const k = 1 - Math.exp(-Math.min(dt, 0.05) * 4.5);
 
     if (bridge.exploreMode && controlsRef.current) {

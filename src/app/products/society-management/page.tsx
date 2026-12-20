@@ -6,9 +6,9 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { platformModules } from "@/config/content";
 
 export const metadata = pageMetadata({
-  title: "Society management software for Mumbai and India",
+  title: "Mindlooms Property — Society management software for Mumbai and India",
   description:
-    "Mindlooms is building a connected society management platform: visitor and gate management, security operations, accounting, maintenance, resident communication and intelligent automation. Pilot interest is open.",
+    "Mindlooms Property is a connected housing society management platform: visitor and gate management, security operations, accounting, maintenance, resident communication and intelligent automation.",
   path: "/products/society-management",
 });
 
@@ -31,53 +31,39 @@ export default function SocietyManagementPage() {
         ])}
       />
       <PageHero
-        eyebrow="Products · Society management"
+        eyebrow="Products · Mindlooms Property"
         title="Housing society management, as one connected system."
-        lead="Visitors, security, accounts, maintenance and resident communication — connected, automated and designed for how communities actually run."
+        lead="Manage visitors, security, accounts, maintenance and resident communication through one intelligent platform designed for modern residential communities."
       >
-        <ButtonLink href="/contact?interest=society-management">Register pilot interest</ButtonLink>
+        <ButtonLink href="/contact?interest=society-management">Request a demo</ButtonLink>
         <ButtonLink href="/#platform" variant="secondary" arrow={false}>
-          See the concept walkthrough
+          Explore the preview
         </ButtonLink>
       </PageHero>
 
-      <section aria-label="Product status" className="pb-16 lg:pb-24">
-        <div className="wrap">
-          <div className="flex gap-4 rounded-md border border-warning/40 bg-warning-bg p-5 text-warning lg:max-w-3xl">
-            <p className="text-[0.9375rem] text-ink">
-              <strong className="font-semibold text-warning">Status: in development.</strong> The platform is not live
-              software yet. The modules below describe the planned ecosystem, and any interface shown on this site is a
-              concept visualization with sample data. We are collecting pilot interest from societies, managers and
-              developers.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section data-theme="white" aria-labelledby="modules-title" className="section">
+      <section data-theme="white" aria-labelledby="modules-title" className="section border-t border-line">
         <div className="wrap">
           <div className="grid-12 gap-y-10">
             <div className="col-span-12 lg:col-span-4">
               <div className="lg:sticky lg:top-32">
-                <p className="eyebrow">Planned ecosystem</p>
+                <p className="eyebrow">Platform capabilities</p>
                 <h2 id="modules-title" data-fx="lines" className="mt-5 text-h2 font-semibold">
                   Nine connected modules, one source of truth.
                 </h2>
                 <p className="lead mt-5 text-[1.0625rem]">
-                  Modules share one record of residents, units, visitors and money — so an event in one place updates
+                  Modules share one record of residents, units, visitors and money so an event in one place updates
                   everything it should.
                 </p>
               </div>
             </div>
             <ol data-fx="stagger" className="col-span-12 lg:col-span-8">
               {platformModules.map((m, i) => (
-                <li key={m.name} className="grid gap-2 border-t border-line py-6 last:border-b sm:grid-cols-[3rem_1fr_auto] sm:gap-6">
+                <li key={m.name} className="grid gap-2 border-t border-line py-6 last:border-b sm:grid-cols-[3rem_1fr] sm:gap-6">
                   <span className="mono-label pt-1 text-muted">{String(i + 1).padStart(2, "0")}</span>
                   <div>
                     <h3 className="font-display text-h4 font-semibold">{m.name}</h3>
                     <p className="mt-1.5 max-w-[56ch] text-[0.9375rem] text-muted">{m.text}</p>
                   </div>
-                  <span className="mono-label text-muted sm:pt-1">Planned</span>
                 </li>
               ))}
             </ol>
@@ -112,22 +98,22 @@ export default function SocietyManagementPage() {
             </div>
             <div className="col-span-12 space-y-5 lg:col-span-6 lg:col-start-7">
               <p className="measure text-[1.0625rem] text-muted">
-                Our initial market is Mumbai — its residential societies, property managers, real estate developers and
-                redevelopment projects — where the needs of dense, long-established communities are most demanding.
+                Our initial market is Mumbai, serving residential societies, property managers, real estate developers and
+                redevelopment projects where the needs of dense, long-established communities are most demanding.
               </p>
               <p className="measure text-[1.0625rem] text-muted">
-                Hardware and access-control integrations (gates, barriers, intercoms) are part of the plan, and will be
-                announced as they are ready. A pilot is a chance to shape how the platform handles your community.
+                Mindlooms Property is available for product demonstrations and guided onboarding, including hardware and
+                access-control integrations tailored to your community.
               </p>
               <div className="pt-3">
-                <ButtonLink href="/contact?interest=society-management">Register pilot interest</ButtonLink>
+                <ButtonLink href="/contact?interest=society-management">Request a demo</ButtonLink>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <CtaBand title="Shape the platform with us." text="Tell us about your society, portfolio or project." href="/contact?interest=society-management" label="Register pilot interest" />
+      <CtaBand title="See Mindlooms Property in action." text="Tell us about your society, portfolio or project to schedule a walkthrough." href="/contact?interest=society-management" label="Request a demo" />
     </>
   );
 }

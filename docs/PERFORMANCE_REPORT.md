@@ -29,6 +29,11 @@ Executed sequentially against `http://127.0.0.1:3002/` with HTTP pipelining `1`.
 ## 3. Three.js, WebGL & GSAP Optimization Summary
 
 - **On-demand rendering**: `ArchScene` uses `frameloop="demand"` — 0 GPU/CPU frames rendered when idle.
-- **Lazy loading & viewport mounting**: `ArchScene` (`three` + `@react-three/fiber`) is dynamically imported (`ssr: false`) only on capable desktop viewports (`>= 1024px`, non-low-memory, non-data-saver, no reduced-motion) within 1 viewport of `#experiences`.
+- **Lazy loading & viewport mounting**: `ArchScene` (`three` + `@react-three/fiber`) is dynamically imported (`ssr: false`) on capable devices (non-low-memory, non-data-saver, WebGL-capable, no reduced-motion) within 1 viewport of `#experiences`; low-capability devices render `ArchPoster` with an optional **Explore in 3D** trigger when WebGL is available.
 - **Instancing & disposal**: Floor slabs, mullions, window panes, balcony railings, and trees use `InstancedMesh`. Procedural `CanvasTexture` bump maps and materials are disposed on unmount.
 - **GSAP lifecycle**: All timelines and `SplitText` instances are scoped via `useGSAP` + `gsap.matchMedia()` and cleaned up on route change.
+
+## 4. Chrome DevTools MCP Production Mobile Audit (2026-12-20)
+
+- **Target:** `http://127.0.0.1:3100/` (`next start`, `390×844` mobile emulation, `deviceScaleFactor: 2`)
+- **Scores:** Accessibility **100**, Best Practices **100**, SEO **100** (`54` passed, `0` failed, `0` console errors, audit timing `4.73s`).

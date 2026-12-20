@@ -4,14 +4,27 @@
  * when they are explicitly configured through environment variables.
  */
 
+const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const isPlaceholderUrl = !envSiteUrl || envSiteUrl.includes("example.com");
+
+const resolvedSiteUrl = (
+  !isPlaceholderUrl
+    ? envSiteUrl
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.NODE_ENV === "production"
+        ? "https://mindlooms.vercel.app"
+        : "http://localhost:3000"
+).replace(/\/$/, "");
+
 export const site = {
   name: "Mindlooms",
   legalName: "Mindlooms",
   tagline: "Intelligence, Interwoven.",
   brandLabel: "Technology. Intelligence. Design.",
   description:
-    "Mindlooms is an India-origin technology company building intelligent software products and immersive 3D digital experiences, starting with a society management platform and interactive websites for real estate.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+    "Mindlooms builds software products, intelligent automation and immersive 3D websites for businesses and real estate developers in India.",
+  url: resolvedSiteUrl,
   locale: "en_IN",
   language: "en-IN",
   themeColor: "#FFFFFF",
@@ -41,8 +54,8 @@ export const primaryCta = { label: "Start a conversation", href: "/contact" } as
 export const footerNav = {
   products: [
     { label: "All products", href: "/products" },
-    { label: "Society management", href: "/products/society-management" },
-    { label: "Register pilot interest", href: "/contact?interest=society-management" },
+    { label: "Mindlooms Property", href: "/products/society-management" },
+    { label: "Request a demo", href: "/contact?interest=society-management" },
   ],
   experiences: [
     { label: "Immersive 3D websites", href: "/experiences" },
@@ -51,7 +64,8 @@ export const footerNav = {
   company: [
     { label: "About Mindlooms", href: "/about" },
     { label: "Contact", href: "/contact" },
-    { label: "Privacy", href: "/privacy" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Terms of Use", href: "/terms" },
   ],
 } as const;
 

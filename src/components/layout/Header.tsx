@@ -33,8 +33,10 @@ export function Header() {
     <header
       data-scrolled={scrolled}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
-        scrolled ? "border-line bg-bg/95 backdrop-blur-md" : "border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300",
+        scrolled
+          ? "border-line bg-white/95 shadow-[0_1px_0_rgba(17,17,17,0.04)] backdrop-blur-md"
+          : "border-transparent bg-transparent",
       )}
     >
       <div className="wrap flex h-16 items-center justify-between gap-6 lg:h-[72px]">

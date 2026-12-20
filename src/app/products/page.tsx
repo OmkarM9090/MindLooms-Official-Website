@@ -38,7 +38,7 @@ export default function ProductsPage() {
       >
         <ButtonLink href="#suite">Explore the 4-product suite</ButtonLink>
         <ButtonLink href="/contact?interest=society-management" variant="secondary" arrow={false}>
-          Register pilot interest
+          Request a demo
         </ButtonLink>
       </PageHero>
 
@@ -123,29 +123,29 @@ export default function ProductsPage() {
             <div className="col-span-12 lg:col-span-5">
               <p className="eyebrow">03 · Flagship product</p>
               <h2 id="flagship" data-fx="lines" className="mt-5 text-h2 font-semibold">
-                Mindlooms Property (Society management)
+                Mindlooms Property
               </h2>
               <p className="mono-label mt-5 inline-block rounded-xs bg-sage/60 px-2.5 py-1.5 text-mineral">
-                In development · pilot interest open
+                Available for demos & guided onboarding
               </p>
               <p className="lead mt-6">
-                A connected operating ecosystem for housing societies, property managers and developers — beginning in
-                Mumbai, designed to scale across India.
+                Housing society management, as one connected system. Built for communities, property managers and
+                developers across Mumbai and India.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <ButtonLink href="/products/society-management">Explore Mindlooms Property</ButtonLink>
+                <ButtonLink href="/products/society-management">Explore the platform</ButtonLink>
                 <ButtonLink href="/contact?interest=society-management" variant="quiet">
-                  Register pilot interest
+                  Request a demo
                 </ButtonLink>
               </div>
             </div>
             <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-              <p className="mono-label text-muted">Planned module ecosystem</p>
+              <p className="mono-label text-muted">Platform capabilities</p>
               <ul data-fx="stagger" className="mt-4">
-                {platformModules.map((m) => (
+                {platformModules.map((m, i) => (
                   <li key={m.name} className="flex items-baseline justify-between gap-4 border-t border-line py-3.5 last:border-b">
                     <span className="font-display text-[1.0625rem] font-medium tracking-[-0.015em]">{m.name}</span>
-                    <span className="mono-label shrink-0 text-muted">Planned</span>
+                    <span className="mono-label shrink-0 text-muted">{String(i + 1).padStart(2, "0")}</span>
                   </li>
                 ))}
               </ul>
@@ -168,13 +168,13 @@ export default function ProductsPage() {
             ))}
           </div>
           <p className="mt-10 max-w-[64ch] text-[0.9375rem] text-muted">
-            Note: Product specifications describe our planned architecture and modules. Only verified, pilot-ready
-            capabilities are offered in active customer deployments.
+            Note: Mindlooms Property is available for demonstrations and guided onboarding. Mindlooms Sales, Develop and
+            ERP availability is scoped per engagement.
           </p>
         </div>
       </section>
 
-      <CtaBand title="Interested in a pilot?" text="Societies, property managers and developers can register interest today." href="/contact?interest=society-management" label="Register pilot interest" />
+      <CtaBand title="Ready for a walkthrough?" text="Societies, property managers and developers can request a demo today." href="/contact?interest=society-management" label="Request a demo" />
     </>
   );
 }

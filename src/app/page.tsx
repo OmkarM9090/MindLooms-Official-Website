@@ -8,7 +8,7 @@ import { ContactSection } from "@/features/contact/ContactSection";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mindlooms — Society management software & immersive 3D websites" },
+  title: { absolute: "Mindlooms | Software Products, AI & Immersive 3D Websites" },
   description: site.description,
   alternates: { canonical: "/" },
 };

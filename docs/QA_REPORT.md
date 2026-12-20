@@ -25,3 +25,16 @@
 - **Database Health & Live Submission**: PostgreSQL is not running in the local verification environment; `/api/health` returned `500`, and `tests/e2e/site.spec.ts` `webServer` (port `3000` occupied by an external process) could not run `POST /api/contact` end-to-end DB insertion.
 - **Cross-Browser & Lighthouse**: `E2E_ALL_BROWSERS=1` (Firefox, WebKit), Lighthouse CLI audits, and physical mobile device testing have not been executed.
 - **Video Screen Recording**: Browser video recording was unavailable (Chrome DevTools MCP could not attach); key-frame PNGs were captured via Playwright instead.
+
+## Mobile & SEO Finalization Verification (2026-12-20)
+
+| Check | Tool / Command | Result | Scope & Notes |
+| --- | --- | --- | --- |
+| TypeScript & Lint | `npm run typecheck`, `npm run lint` | **Passed** | 0 errors after all mobile, 3D, copy, and SEO changes |
+| Production Build | `npm run build` | **Passed** | All 13 routes compiled (`next build`) |
+| 10-Viewport Mobile/Tablet Matrix | Chrome DevTools MCP (`verify_after.mjs`) | **Passed** | `0` horizontal overflow across `320×568`, `360×640`, `375×812`, `390×844`, `393×852`, `412×915`, `430×932`, `768×1024`, `820×1180`, `1024×1366` |
+| Mobile Header & Society Card | Chrome DevTools MCP (`390×844`) | **Passed** | Frosted white scrolled header (`oklab(... / 0.95)`); full `"Sample Society · Tower B"` title visible without truncation; zero request card clipping |
+| Mobile Adaptive 3D | Chrome DevTools MCP (`390×844`) | **Passed** | `<canvas>` mounted (`390×486`) on capable mobile; Day/Golden/Night, Explore, and FloorSelector verified |
+| Production Mobile Lighthouse | Chrome DevTools MCP (`390×844`) | **Passed** | Accessibility **100**, Best Practices **100**, SEO **100** (`54` passed, `0` failed, `0` console errors) |
+| Desktop Baseline Comparison | Chrome DevTools MCP (`1280×720`–`1920×1080`) | **Passed** | Desktop layout, typography, hero artwork, and pinned sections preserved |
+| Final 9-Route & Storage Audit | Chrome DevTools MCP (`verify_final_audit.mjs`) | **Passed** | All 9 routes (`/`, `/products`, `/products/society-management`, `/experiences`, `/about`, `/contact`, `/privacy-policy`, `/terms`, `/privacy`) returned `h1Count === 1`, `0` overflow; `0` cookies, `0` `localStorage`, `0` external scripts/requests; Mobile & Desktop Lighthouse **100** A11y / **100** BP / **100** SEO (`0` failed) |

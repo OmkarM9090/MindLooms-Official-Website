@@ -80,7 +80,7 @@ function Detail({ step }: { step: number }) {
             Water leaking from bathroom ceiling
           </p>
           <p className="mt-2 max-w-md rounded-sm bg-surface-2 px-3 py-2 text-[0.9375rem] text-fg/80">
-            “Dripping since morning — photo attached.”
+            “Dripping since morning. Photo attached.”
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-[0.875rem] sm:grid-cols-1">
@@ -151,13 +151,15 @@ export function ProductDashboard({ step }: { step: number }) {
   return (
     <figure className="m-0">
       <div className="overflow-hidden rounded-lg border border-line bg-white text-ink shadow-float" data-theme="white">
-        {/* Top bar */}
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        {/* Top bar — wraps cleanly on mobile so title never truncates */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <Activity size={16} className="shrink-0 text-mineral" aria-hidden="true" />
-            <p className="truncate font-display text-[0.9375rem] font-semibold tracking-[-0.015em]">Sample Society<span className="hidden sm:inline"> · Tower B</span></p>
+            <p className="font-display text-[0.9375rem] font-semibold tracking-[-0.015em] sm:truncate">
+              Sample Society · Tower B
+            </p>
           </div>
-          <p className="mono-label shrink-0 rounded-xs bg-sage/60 px-2 py-1 text-mineral">Concept · sample data</p>
+          <p className="mono-label shrink-0 rounded-xs bg-sage/60 px-2 py-1 text-mineral">Interactive preview · sample data</p>
         </div>
 
         <div className="grid md:grid-cols-[10.5rem_1fr]">
@@ -241,15 +243,15 @@ export function ProductDashboard({ step }: { step: number }) {
               })}
             </ol>
 
-            {/* Step detail — cross-fades, all four stay in the DOM for assistive tech and SEO */}
-            <div className="relative mt-3 min-h-[13.5rem] rounded-md border border-line bg-white p-4 sm:min-h-[11rem]">
+            {/* Step detail — grid-stacked so all four stay in the DOM without clipping on narrow viewports */}
+            <div className="mt-3 grid rounded-md border border-line bg-white p-4 sm:min-h-[11rem]">
               {WALKTHROUGH_STEPS.map((s, i) => (
                 <div
                   key={s.label}
                   aria-hidden={step !== i}
                   className={cn(
-                    "absolute inset-0 p-4 transition-[opacity,transform] duration-500 ease-[var(--ease-loom)]",
-                    step === i ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
+                    "col-start-1 row-start-1 transition-[opacity,transform] duration-500 ease-[var(--ease-loom)]",
+                    step === i ? "relative z-10 translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
                   )}
                 >
                   <p className="mb-2 flex items-center gap-2 text-[0.8125rem] font-medium text-copper-dark">
@@ -264,7 +266,7 @@ export function ProductDashboard({ step }: { step: number }) {
         </div>
       </div>
       <figcaption className="mono-label mt-3 text-muted">
-        Concept visualization with sample data. Not live software — modules are planned and in design.
+        Interactive product preview using sample data.
       </figcaption>
     </figure>
   );

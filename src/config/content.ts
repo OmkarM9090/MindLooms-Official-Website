@@ -8,7 +8,7 @@
 export const principles = [
   {
     title: "Product-first thinking",
-    text: "We build proprietary products and keep them alive. That discipline — roadmaps, maintenance, real users — shapes every project we take on.",
+    text: "We build proprietary products and maintain them over time. That discipline, from roadmaps to real users, shapes every project we take on.",
   },
   {
     title: "Engineering-led decisions",
@@ -20,11 +20,11 @@ export const principles = [
   },
   {
     title: "Premium digital craftsmanship",
-    text: "Typography, motion and interaction are designed deliberately, then tested on real devices — including mid-range Android phones.",
+    text: "Typography, motion and interaction are designed deliberately, then tested on real devices, including mid-range Android phones.",
   },
   {
     title: "Business-oriented problem solving",
-    text: "We start from the outcome — more qualified enquiries, less operational friction, clearer decisions — not from the technology.",
+    text: "We start from the outcome: more qualified enquiries, less operational friction and clearer decisions, rather than from the technology.",
   },
   {
     title: "Scalable architecture",
@@ -46,7 +46,7 @@ export const processSteps = [
   {
     n: "01",
     title: "Discover",
-    text: "Understand the business, its users, objectives and underlying problems — before any solution is drawn.",
+    text: "Understand the business, its users, objectives and underlying problems before any solution is drawn.",
     gets: ["Shared definition of the problem", "Users, constraints and success measures", "Clear recommendation on scope"],
   },
   {
@@ -66,15 +66,15 @@ export const processSteps = [
 export const faqs = [
   {
     q: "What does Mindlooms build?",
-    a: "Mindlooms is an India-origin technology company. We build proprietary software products — starting with a society management platform — and craft interactive 3D websites and intelligent digital experiences for real estate developers and ambitious businesses.",
+    a: "Mindlooms is an India-origin technology company. We build proprietary software products, starting with a society management platform, alongside interactive 3D websites and digital experiences for real estate developers and ambitious businesses.",
   },
   {
-    q: "Who is the society management platform for, and is pilot interest open?",
-    a: "Residential societies and their committees, property managers, developers, security staff and residents — starting in Mumbai with expansion across India planned. The platform is in development and accepting pilot interest (not live today).",
+    q: "Who is Mindlooms Property for, and how can we get started?",
+    a: "Residential societies and their committees, property managers, developers, security staff and residents, starting in Mumbai with expansion across India. Mindlooms Property is available for demonstrations and guided onboarding.",
   },
   {
     q: "What makes an immersive 3D website different?",
-    a: "Instead of static brochure pages, visitors move through the property via a cinematic exterior, camera moves, amenities and interactive hotspots, ending in a clear enquiry step — built with WebGL and accessible fallbacks.",
+    a: "Instead of static brochure pages, visitors move through the property via a cinematic exterior, camera moves, amenities and interactive hotspots, ending in a clear enquiry step built with WebGL and accessible fallbacks.",
   },
   {
     q: "How does a project begin?",
@@ -135,7 +135,7 @@ export const realEstateProducts = [
     code: "03",
     name: "Mindlooms Property",
     category: "Society & property management system",
-    status: "Flagship · in development",
+    status: "Flagship · available for demos",
     audience: "Societies, property managers, developers & facility operators",
     outcome: "Reliable day-to-day community operations, resident services, visitor/gate security, billing and asset maintenance.",
     modules: [

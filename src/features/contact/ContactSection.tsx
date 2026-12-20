@@ -7,7 +7,7 @@ import { contactInfo } from "@/config/site";
 const BEGINS = [
   { n: "01", t: "You tell us", d: "What you are building, improving or imagining." },
   { n: "02", t: "We respond", d: "With questions and a sensible proposed next step." },
-  { n: "03", t: "We explore together", d: "Scope, shape and sequence the work — then decide." },
+  { n: "03", t: "We explore together", d: "Scope, shape and sequence the work, then decide." },
 ];
 
 export function ContactSection({

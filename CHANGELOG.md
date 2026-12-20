@@ -2,6 +2,18 @@
 
 All notable changes to the Mindlooms corporate website are documented in this file.
 
+## [2.3.0] — Mobile Experience, Product Positioning, Legal & SEO Finalization
+### Added
+- **Mobile Horizontal Hero Deck (`src/features/hero/HeroTracks.tsx`)**: Horizontal snap-deck with Mineral & Copper breathing orbs, morphing pill indicator, and continuous GSAP kinetic ticker on `< lg` while preserving the 2-column desktop strip.
+- **Mobile Sticky Card-Stacking & Desktop Cascade (`src/components/motion/PageMotion.tsx`, `src/features/working-process/Process.tsx`)**: Sticky receding card stack on mobile (`data-fx="mobile-stack"`) and 3D perspective cascade + copper loom connector on desktop (`data-desktop-cascade`).
+- **Legal Pages (`src/app/privacy-policy/page.tsx`, `src/app/terms/page.tsx`)**: Added `/privacy-policy` (with `/privacy` redirect) and `/terms`, updated `Footer.tsx`, `sitemap.ts`, and `ContactForm.tsx` privacy notice.
+
+### Changed
+- **Adaptive Mobile 3D (`src/features/immersive-experiences/ImmersiveExperience.tsx`, `three/ArchScene.tsx`)**: Enabled real-time WebGL on capable mobile devices with portrait `fov = 52`, full `01/05` → `05/05` sticky scroll completion, and `ArchPoster` + opt-in **Explore in 3D** fallback on low-capability devices.
+- **Society Management Mobile & Laptop Fit (`ProductDashboard.tsx`, `ProductWalkthrough.tsx`)**: Fixed mobile header truncation and step card clipping; tightened `lg:` laptop vertical fit (`1366×768`).
+- **Mindlooms Property Positioning**: Removed outdated `"In development"` / `"Not live"` / `"Planned"` disclaimers across `/`, `/products`, `/products/society-management`, `/about`, `HeroTracks`, `ProductWalkthrough`, `ProductDashboard`, and `content.ts`, positioning Mindlooms Property as available for demonstrations and guided onboarding while retaining `"Interactive product preview using sample data."`.
+- **Canonical URL & SEO (`src/config/site.ts`, `src/app/page.tsx`)**: Fixed production URL fallback to `https://mindlooms.vercel.app` (preventing `localhost:3000` / `example.com` in `robots.txt`, `sitemap.xml`, and canonical links).
+
 ## [2.2.1] — Pre-Deployment Security, Performance & QA Audit
 ### Added
 - Cross-origin / Fetch-Metadata protection (`isTrustedOrigin`) in `src/app/api/contact/route.ts` (`403` on untrusted `cross-site` POSTs).

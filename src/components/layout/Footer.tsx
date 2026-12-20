@@ -87,8 +87,11 @@ export function Footer() {
                 © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {site.legalName}. All rights
                 reserved.
               </p>
-              <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg hover:underline">
-                Privacy
+              <Link href="/privacy-policy" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg hover:underline">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg hover:underline">
+                Terms of Use
               </Link>
             </div>
           </div>

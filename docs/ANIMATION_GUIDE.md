@@ -24,7 +24,8 @@
   - Uses CSS `position: sticky` inside `lg:h-[220vh]` (desktop only, `prefers-reduced-motion: no-preference`).
   - `ScrollTrigger.create({ trigger: el, start: "top top", end: "bottom bottom" })` maps scroll progress to the 4 walkthrough steps and vertical copper progress bar. Mobile uses clickable step buttons with no pinning.
 - **Immersive 3D Experiences (`src/features/immersive-experiences/ImmersiveExperience.tsx`, `three/ArchScene.tsx`)**:
-  - Uses CSS `position: sticky` inside `lg:motion-safe:h-[290vh]`.
+  - Desktop (`>= 1024px`): Uses CSS `position: sticky` inside `lg:motion-safe:h-[290vh]` with full 5-stage `ScrollTrigger` camera choreography.
+  - Mobile (`< 1024px`): Renders adaptive real-time 3D (`ArchScene`) on capable WebGL devices without pinning, using a lightweight non-pinned `ScrollTrigger` (`0.24`–`0.68`) and portrait framing (`aspect-[4/5]`), or `ArchPoster` with an optional **Explore in 3D** button on low-capability devices.
   - **Act 01 Blueprint Reveal (0–14% scroll)**: `BuildingModel.tsx` cross-fades a copper wireframe envelope (`wireMatRef`) into solid PBR limestone, bronze, and glass.
   - **Cinematic Camera & Multiple Realities**: `ScrollTrigger` drives `progress.current` (0..1) and calls `invalidate()` on `frameloop="demand"`. `CameraRig` interpolates along 5 `CatmullRomCurve3` waypoints (`CAM_WAYPOINTS`, `CAM_TARGETS`) and yields to `OrbitControls` (`enableZoom={false}`) when **Explore building** is active, or smoothly focuses on selected `ARCHITECTURAL_HOTSPOTS` / `FLOOR_BANDS`.
   - **Lighting Interpolation (`ArchitecturalLighting.tsx`)**: Smoothly interpolates sun position, color temperature, sky, fog, exposure (`ACESFilmicToneMapping`), and window/bollard emissive intensity across `day`, `golden`, and `night` modes (and automatically warms toward Golden Hour in Act 04 when in Daylight mode).

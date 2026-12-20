@@ -18,9 +18,9 @@ export function WhyMindlooms() {
                 Designed with intent. Engineered for what comes next.
               </h2>
               <p className="lead mt-6">
-                We believe the most valuable technology is not just built to work — it is built to make businesses work
-                better. From fragmented spreadsheets and disconnected tools to one connected system, we bring software
-                engineering, intelligent automation and immersive digital craftsmanship together.
+                We believe the most valuable technology is built to make businesses work better. From fragmented
+                spreadsheets and disconnected tools to one connected system, we bring software engineering,
+                intelligent automation and digital craftsmanship together.
               </p>
               <p className="mt-6 border-l-2 border-copper pl-4 font-display text-[1.0625rem] font-medium text-fg">
                 Built in India. Designed for a connected world.
@@ -51,11 +51,12 @@ export function WhyMindlooms() {
           </ol>
         </div>
 
-        <div className="mt-16 border-t border-line-strong pt-10 lg:mt-24">
+        <div className="mt-16 pt-10 lg:mt-24">
+          <div data-fx="rule" className="mb-10 h-px w-full bg-line-strong" aria-hidden="true" />
           <p className="mono-label text-muted">What you can verify today</p>
-          <ul data-fx="stagger" className="mt-6 grid gap-8 md:grid-cols-3 md:gap-10">
+          <ul data-fx="cards" className="mt-6 grid gap-6 md:grid-cols-3 md:gap-10">
             {commitments.map((c) => (
-              <li key={c.title}>
+              <li key={c.title} className="rounded-md border border-line bg-surface p-5 md:border-0 md:bg-transparent md:p-0">
                 <p className="font-display text-h4 font-semibold">{c.title}</p>
                 <p className="mt-2 text-[0.9375rem] text-muted">{c.text}</p>
               </li>

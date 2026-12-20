@@ -195,8 +195,50 @@ export function PageMotion() {
             );
           });
 
+          /* ---------- Mobile sticky card stack (recedes as next card slides over) ---------- */
+          if (!desktop) {
+            q('[data-fx="mobile-stack"]').forEach((el) => {
+              const cards = Array.from(el.children) as HTMLElement[];
+              cards.slice(0, -1).forEach((card, i) => {
+                gsap.to(card, {
+                  scale: 0.93,
+                  opacity: 0.84,
+                  transformOrigin: "50% 0%",
+                  ease: "none",
+                  scrollTrigger: { trigger: cards[i + 1], start: "top 78%", end: "top 24%", scrub: true },
+                });
+              });
+            });
+            q('[data-fx="zoom"]').forEach((el) => {
+              gsap.fromTo(
+                el,
+                { scale: 0.94, y: 28 },
+                {
+                  scale: 1,
+                  y: 0,
+                  ease: "none",
+                  scrollTrigger: { trigger: el, start: "top 92%", end: "top 45%", scrub: 0.4 },
+                },
+              );
+            });
+          }
+
           /* ---------- Desktop-only depth effects ---------- */
           if (desktop) {
+            q("[data-desktop-cascade]").forEach((el) => {
+              gsap.from(Array.from(el.children), {
+                opacity: 0,
+                y: 36,
+                scale: 0.94,
+                rotationX: 8,
+                transformPerspective: 1200,
+                transformOrigin: "50% 100%",
+                duration: 0.85,
+                stagger: 0.14,
+                ease: T.ease.expo,
+                scrollTrigger: start(el, "top 86%"),
+              });
+            });
             q('[data-fx="stack"]').forEach((el) => {
               const cards = Array.from(el.children) as HTMLElement[];
               cards.slice(0, -1).forEach((card, i) => {

@@ -298,12 +298,12 @@ export function ContactForm({ source = "/" }: { source?: string }) {
                 <Button type="submit" arrow loading={status === "submitting"} className="w-full sm:w-auto">
                   {status === "submitting" ? "Sending…" : "Send inquiry"}
                 </Button>
-                <p className="text-[0.875rem] text-muted sm:max-w-[26ch]">
-                  We use these details only to respond to you. See our{" "}
-                  <Link href="/privacy" className="link-underline text-fg">
-                    privacy notice
-                  </Link>
-                  .
+                <p className="text-[0.875rem] text-muted sm:max-w-[34ch]">
+                  We use your information to respond to your inquiry. Read our{" "}
+                  <Link href="/privacy-policy" className="link-underline text-fg">
+                    Privacy Policy
+                  </Link>{" "}
+                  to learn how we handle your personal data.
                 </p>
               </div>
               <p className="sr-only" role="status" aria-live="polite">

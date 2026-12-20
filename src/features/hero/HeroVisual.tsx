@@ -75,6 +75,28 @@ export function HeroVisual() {
         return removeListener;
       });
 
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        layers.forEach((layer) => {
+          const speed = Number(layer.dataset.layer) || 0;
+          gsap.to(layer, {
+            y: speed * 90,
+            ease: "none",
+            scrollTrigger: { trigger: el.parentElement, start: "top top", end: "bottom top", scrub: true },
+          });
+        });
+        const inner = gsap.utils.toArray<HTMLElement>("[data-pointer]", el);
+        inner.forEach((n, i) => {
+          gsap.to(n, {
+            y: i % 2 === 0 ? -8 : 8,
+            scale: i % 2 === 0 ? 1.02 : 1.015,
+            duration: 4.5 + i * 0.8,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+        });
+      });
+
       mm.add("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
         // Scroll drift — outer wrappers only
         layers.forEach((layer) => {
@@ -108,7 +130,11 @@ export function HeroVisual() {
   );
 
   return (
-    <div ref={root} aria-hidden="true" className="pointer-events-none relative h-[24rem] overflow-hidden sm:h-[30rem] lg:absolute lg:inset-0 lg:h-auto">
+    <div
+      ref={root}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden opacity-45 [mask-image:radial-gradient(ellipse_95%_78%_at_88%_20%,#000_16%,rgba(0,0,0,0.45)_52%,transparent_86%)] lg:opacity-100 lg:[mask-image:none]"
+    >
       {/* Layer 1 — warp: the fine threads the loom is strung with */}
       <div data-layer="0.05" className="absolute inset-y-0 right-0 w-full will-change-transform lg:w-[64%]">
         <div data-pointer="10" className="h-full w-full">
