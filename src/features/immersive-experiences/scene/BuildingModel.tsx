@@ -30,6 +30,11 @@ type TowerProps = {
   selectedFloor?: FloorBand | null;
 };
 
+/**
+ * High-detail luxury residential tower featuring travertine piers, warm teak balcony
+ * soffits, sculpted aluminum-bronze privacy fins, full-height reflective curtain glazing,
+ * split lit vs unlit recessed apartments for true nocturnal contrast, and crown sky lounge.
+ */
 export function ArchitecturalTower({
   position,
   size,
@@ -41,196 +46,298 @@ export function ArchitecturalTower({
   selectedFloor,
 }: TowerProps) {
   const slabsRef = useRef<THREE.InstancedMesh>(null);
+  const soffitsRef = useRef<THREE.InstancedMesh>(null);
   const mullionsRef = useRef<THREE.InstancedMesh>(null);
+  const finsRef = useRef<THREE.InstancedMesh>(null);
+  const litInteriorsRef = useRef<THREE.InstancedMesh>(null);
+  const dimInteriorsRef = useRef<THREE.InstancedMesh>(null);
   const panesRef = useRef<THREE.InstancedMesh>(null);
   const glassRailsRef = useRef<THREE.InstancedMesh>(null);
+  const plantersRef = useRef<THREE.InstancedMesh>(null);
   const solidGroupRef = useRef<THREE.Group>(null);
   const wireRef = useRef<THREE.Mesh>(null);
-  const paneMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const litMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const crownGlowMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const wireMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const height = floors * FLOOR_H;
-  const balconyCount = Math.floor(floors / 3) * 2;
-
-  // Per-pane lit mask (1 = warm inhabited unit, 0.25 = cool dim glass, 0 = unlit)
-  const paneWeights = useMemo(() => {
-    const r = rng(seed);
-    const arr = new Float32Array(floors * 8);
-    for (let i = 0; i < arr.length; i++) {
-      const t = r();
-      arr[i] = t < 0.28 ? 1.0 : t < 0.42 ? 0.35 : 0.04;
-    }
+  const deckFloors = useMemo(() => {
+    const arr: number[] = [];
+    for (let f = 1; f < floors; f += 2) arr.push(f);
     return arr;
+  }, [floors]);
+  const balconyCount = deckFloors.length * 4;
+  const finCount = floors * 16;
+
+  // Deterministic split into inhabited glowing suites vs quiet dark nocturnal suites
+  const { isLitBay, litCount, dimCount } = useMemo(() => {
+    const r = rng(seed);
+    const flags = new Uint8Array(floors * 12);
+    let lit = 0;
+    let dim = 0;
+    for (let i = 0; i < flags.length; i++) {
+      if (r() < 0.36) {
+        flags[i] = 1;
+        lit++;
+      } else {
+        flags[i] = 0;
+        dim++;
+      }
+    }
+    return { isLitBay: flags, litCount: Math.max(1, lit), dimCount: Math.max(1, dim) };
   }, [floors, seed]);
 
   useLayoutEffect(() => {
     const slabs = slabsRef.current;
+    const soffits = soffitsRef.current;
     const mullions = mullionsRef.current;
+    const fins = finsRef.current;
+    const litMesh = litInteriorsRef.current;
+    const dimMesh = dimInteriorsRef.current;
     const panes = panesRef.current;
     const rails = glassRailsRef.current;
-    if (!slabs || !mullions || !panes || !rails) return;
+    const planters = plantersRef.current;
+    if (!slabs || !soffits || !mullions || !fins || !litMesh || !dimMesh || !panes || !rails || !planters) return;
 
     const o = new THREE.Object3D();
-    const c = new THREE.Color();
 
-    // 1. Floor slabs
     for (let f = 0; f < floors; f++) {
-      o.position.set(0, f * FLOOR_H + 0.03, 0);
+      const hasDeck = f % 2 === 1;
+      const deckW = size + (hasDeck ? 0.84 : 0.36);
+      o.position.set(0, f * FLOOR_H + 0.035, 0);
       o.rotation.set(0, 0, 0);
-      o.scale.set(size + 0.36, 0.075, size + 0.36);
+      o.scale.set(deckW, 0.082, deckW);
       o.updateMatrix();
       slabs.setMatrixAt(f, o.matrix);
+
+      o.position.set(0, f * FLOOR_H - 0.008, 0);
+      o.scale.set(deckW - 0.14, 0.018, deckW - 0.14);
+      o.updateMatrix();
+      soffits.setMatrixAt(f, o.matrix);
     }
 
-    // 2. Window bays + vertical bronze mullions
     let pIdx = 0;
+    let litIdx = 0;
+    let dimIdx = 0;
     let mIdx = 0;
+    let fIdx = 0;
     for (let f = 0; f < floors; f++) {
       for (let face = 0; face < 4; face++) {
         const a = (face * Math.PI) / 2;
-        const d = size / 2 + 0.01;
-        for (const side of [-1, 1]) {
-          const off = side * size * 0.22;
-          o.position.set(Math.sin(a) * d + Math.cos(a) * off, f * FLOOR_H + FLOOR_H * 0.52, Math.cos(a) * d - Math.sin(a) * off);
+        const sinA = Math.sin(a);
+        const cosA = Math.cos(a);
+        const glassDist = size / 2 - 0.12;
+        const innerDist = size / 2 - 0.22;
+
+        for (const col of [-1, 0, 1]) {
+          const off = col * size * 0.27;
+          const bayW = size * 0.23;
+
+          o.position.set(
+            sinA * innerDist + cosA * off,
+            f * FLOOR_H + FLOOR_H * 0.51,
+            cosA * innerDist - sinA * off,
+          );
           o.rotation.set(0, a, 0);
-          o.scale.set(size * 0.34, FLOOR_H * 0.62, 0.04);
+          o.scale.set(bayW, FLOOR_H * 0.72, 0.08);
+          o.updateMatrix();
+
+          if (isLitBay[pIdx] === 1) litMesh.setMatrixAt(litIdx++, o.matrix);
+          else dimMesh.setMatrixAt(dimIdx++, o.matrix);
+
+          o.position.set(
+            sinA * glassDist + cosA * off,
+            f * FLOOR_H + FLOOR_H * 0.51,
+            cosA * glassDist - sinA * off,
+          );
+          o.scale.set(bayW + 0.02, FLOOR_H * 0.78, 0.03);
           o.updateMatrix();
           panes.setMatrixAt(pIdx, o.matrix);
-
-          const w = paneWeights[pIdx];
-          c.set(w > 0.8 ? "#FFE1B5" : w > 0.2 ? "#C8D8D8" : "#1F262A");
-          panes.setColorAt(pIdx, c);
           pIdx++;
         }
 
-        // Center + flanking mullions per face
-        for (const mOff of [-size * 0.41, 0, size * 0.41]) {
+        for (const mOff of [-size * 0.4, -size * 0.135, size * 0.135, size * 0.4]) {
           o.position.set(
-            Math.sin(a) * (d + 0.03) + Math.cos(a) * mOff,
-            f * FLOOR_H + FLOOR_H * 0.52,
-            Math.cos(a) * (d + 0.03) - Math.sin(a) * mOff,
+            sinA * (glassDist + 0.04) + cosA * mOff,
+            f * FLOOR_H + FLOOR_H * 0.51,
+            cosA * (glassDist + 0.04) - sinA * mOff,
           );
           o.rotation.set(0, a, 0);
-          o.scale.set(0.055, FLOOR_H * 0.72, 0.06);
+          o.scale.set(0.055, FLOOR_H * 0.82, 0.07);
           o.updateMatrix();
           mullions.setMatrixAt(mIdx++, o.matrix);
+
+          o.position.set(
+            sinA * (glassDist + 0.16) + cosA * mOff,
+            f * FLOOR_H + FLOOR_H * 0.51,
+            cosA * (glassDist + 0.16) - sinA * mOff,
+          );
+          o.scale.set(0.04, FLOOR_H * 0.84, 0.18);
+          o.updateMatrix();
+          fins.setMatrixAt(fIdx++, o.matrix);
         }
       }
     }
 
-    // 3. Cantilevered glass balcony railings on every 3rd floor (front & right faces)
     let rIdx = 0;
-    for (let f = 2; f < floors; f += 3) {
-      for (const face of [0, 1]) {
-        if (rIdx >= balconyCount) break;
+    let plIdx = 0;
+    for (const f of deckFloors) {
+      for (let face = 0; face < 4; face++) {
         const a = (face * Math.PI) / 2;
-        const d = size / 2 + 0.42;
-        o.position.set(Math.sin(a) * d, f * FLOOR_H + 0.22, Math.cos(a) * d);
+        const d = size / 2 + 0.39;
+        o.position.set(Math.sin(a) * d, f * FLOOR_H + 0.19, Math.cos(a) * d);
         o.rotation.set(0, a, 0);
-        o.scale.set(size * 0.72, 0.26, 0.04);
+        o.scale.set(size * 0.78, 0.23, 0.035);
         o.updateMatrix();
         rails.setMatrixAt(rIdx++, o.matrix);
+      }
+
+      if (plIdx < Math.floor(deckFloors.length / 2) * 2) {
+        for (const corner of [
+          [-size * 0.44, size * 0.44],
+          [size * 0.44, size * 0.44],
+        ]) {
+          if (plIdx >= Math.floor(deckFloors.length / 2) * 2) break;
+          o.position.set(corner[0], f * FLOOR_H + 0.2, corner[1]);
+          o.rotation.set(0, f * 0.7, 0);
+          o.scale.set(0.45, 0.28, 0.45);
+          o.updateMatrix();
+          planters.setMatrixAt(plIdx++, o.matrix);
+        }
       }
     }
 
     slabs.instanceMatrix.needsUpdate = true;
+    soffits.instanceMatrix.needsUpdate = true;
     mullions.instanceMatrix.needsUpdate = true;
+    fins.instanceMatrix.needsUpdate = true;
+    litMesh.instanceMatrix.needsUpdate = true;
+    dimMesh.instanceMatrix.needsUpdate = true;
     panes.instanceMatrix.needsUpdate = true;
     rails.instanceMatrix.needsUpdate = true;
-    if (panes.instanceColor) panes.instanceColor.needsUpdate = true;
-  }, [floors, size, balconyCount, paneWeights]);
+    planters.instanceMatrix.needsUpdate = true;
+  }, [floors, size, deckFloors, isLitBay]);
 
   useFrame(() => {
-    // Update window emissive intensity with Day / Golden Hour / Night transitions
-    if (paneMatRef.current) {
-      paneMatRef.current.emissiveIntensity = 0.08 + glowRef.current * 0.85;
+    if (litMatRef.current) {
+      litMatRef.current.emissiveIntensity = 0.04 + glowRef.current * 2.85;
+    }
+    if (crownGlowMatRef.current) {
+      crownGlowMatRef.current.emissiveIntensity = 0.12 + glowRef.current * 1.45;
     }
 
-    // Signature Act 01 (0–14% scroll): Blueprint wireframe cross-fades into solid architecture
     const p = scrollProgress.current;
     const blueprintFade = 1 - THREE.MathUtils.smoothstep(p, 0.03, 0.14);
-    if (wireMatRef.current) {
-      wireMatRef.current.opacity = blueprintFade * 0.65;
-    }
-    if (wireRef.current) {
-      wireRef.current.visible = blueprintFade > 0.02;
-    }
+    if (wireMatRef.current) wireMatRef.current.opacity = blueprintFade * 0.2;
+    if (wireRef.current) wireRef.current.visible = blueprintFade > 0.02;
     if (solidGroupRef.current) {
       solidGroupRef.current.scale.y = THREE.MathUtils.lerp(1, 0.992, blueprintFade);
     }
   });
 
-  const colOffset = size / 2 - 0.12;
-  const bandHeight = selectedFloor ? Math.min(height, selectedFloor.yEnd - position[1]) - Math.max(0, selectedFloor.yStart - position[1]) : 0;
+  const colOffset = size / 2 - 0.18;
+  const bandHeight = selectedFloor
+    ? Math.min(height, selectedFloor.yEnd - position[1]) - Math.max(0, selectedFloor.yStart - position[1])
+    : 0;
   const bandCenterY = selectedFloor
     ? (Math.min(height, selectedFloor.yEnd - position[1]) + Math.max(0, selectedFloor.yStart - position[1])) / 2
     : 0;
 
   return (
     <group position={position}>
-      {/* Blueprint wireframe envelope (Act 01 signature transition) */}
       <mesh ref={wireRef} position={[0, height / 2, 0]}>
-        <boxGeometry args={[size + 0.45, height + 0.15, size + 0.45, 4, Math.max(4, Math.floor(floors / 2)), 4]} />
+        <boxGeometry args={[size + 0.95, height + 0.2, size + 0.95, 4, Math.max(4, Math.floor(floors / 2)), 4]} />
         <meshBasicMaterial ref={wireMatRef} color="#C48A67" wireframe transparent opacity={0} />
       </mesh>
 
       <group ref={solidGroupRef}>
-        {/* Main structural core */}
         <mesh position={[0, height / 2, 0]} castShadow receiveShadow material={materials.limestone}>
-          <boxGeometry args={[size, height, size]} />
+          <boxGeometry args={[size - 0.56, height, size - 0.56]} />
         </mesh>
 
-        {/* Articulated corner structural piers */}
         {[
           [-colOffset, -colOffset],
           [colOffset, -colOffset],
           [-colOffset, colOffset],
           [colOffset, colOffset],
         ].map(([cx, cz], idx) => (
-          <mesh key={idx} position={[cx, height / 2, cz]} castShadow receiveShadow material={materials.slab}>
-            <boxGeometry args={[0.42, height + 0.08, 0.42]} />
+          <mesh key={idx} position={[cx, height / 2, cz]} castShadow receiveShadow material={materials.limestone}>
+            <boxGeometry args={[0.56, height + 0.08, 0.56]} />
           </mesh>
         ))}
 
-        {/* Instanced slabs, mullions, glass panes, and balcony railings */}
         <instancedMesh ref={slabsRef} args={[undefined, undefined, floors]} castShadow receiveShadow material={materials.slab}>
           <boxGeometry args={[1, 1, 1]} />
         </instancedMesh>
-        <instancedMesh ref={mullionsRef} args={[undefined, undefined, floors * 12]} material={materials.bronze}>
+        <instancedMesh ref={soffitsRef} args={[undefined, undefined, floors]} material={materials.soffitWood}>
           <boxGeometry args={[1, 1, 1]} />
         </instancedMesh>
-        <instancedMesh ref={panesRef} args={[undefined, undefined, floors * 8]}>
+
+        {/* Bright inhabited suites (warm golden glow at Golden/Night) */}
+        <instancedMesh ref={litInteriorsRef} args={[undefined, undefined, litCount]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial
-            ref={paneMatRef}
-            color="#2A3439"
-            roughness={0.16}
-            metalness={0.65}
-            emissive="#F5C98E"
-            emissiveIntensity={0.12}
+            ref={litMatRef}
+            color="#3D464A"
+            roughness={0.75}
+            emissive="#FFA94D"
+            emissiveIntensity={0.04}
           />
         </instancedMesh>
+
+        {/* Quiet nocturnal suites (deep slate interior depth) */}
+        <instancedMesh ref={dimInteriorsRef} args={[undefined, undefined, dimCount]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="#181F24" roughness={0.85} />
+        </instancedMesh>
+
+        <instancedMesh ref={panesRef} args={[undefined, undefined, floors * 12]} material={materials.curtainGlass}>
+          <boxGeometry args={[1, 1, 1]} />
+        </instancedMesh>
+
+        <instancedMesh ref={mullionsRef} args={[undefined, undefined, floors * 16]} material={materials.bronze}>
+          <boxGeometry args={[1, 1, 1]} />
+        </instancedMesh>
+        <instancedMesh ref={finsRef} args={[undefined, undefined, finCount]} material={materials.darkMetal}>
+          <boxGeometry args={[1, 1, 1]} />
+        </instancedMesh>
+
         <instancedMesh ref={glassRailsRef} args={[undefined, undefined, Math.max(1, balconyCount)]} material={materials.balconyGlass}>
           <boxGeometry args={[1, 1, 1]} />
         </instancedMesh>
+        <instancedMesh
+          ref={plantersRef}
+          args={[undefined, undefined, Math.max(1, Math.floor(deckFloors.length / 2) * 2)]}
+        >
+          <sphereGeometry args={[0.48, 10, 7]} />
+          <meshStandardMaterial color="#375438" roughness={0.9} />
+        </instancedMesh>
 
-        {/* Rooftop crown: parapet + mechanical penthouse + champagne pergola louvers */}
-        <mesh position={[0, height + 0.06, 0]} castShadow receiveShadow material={materials.slab}>
-          <boxGeometry args={[size + 0.4, 0.14, size + 0.4]} />
+        <mesh position={[0, height + 0.08, 0]} castShadow receiveShadow material={materials.slab}>
+          <boxGeometry args={[size + 0.72, 0.18, size + 0.72]} />
         </mesh>
-        <mesh position={[0, height + 0.45, 0]} castShadow receiveShadow material={materials.limestone}>
-          <boxGeometry args={[size * 0.52, 0.65, size * 0.52]} />
+        <mesh position={[0, height + 0.18, 0]} material={materials.walkwayStone}>
+          <boxGeometry args={[size - 0.1, 0.04, size - 0.1]} />
         </mesh>
-        {[-0.32, -0.16, 0, 0.16, 0.32].map((f, i) => (
-          <mesh key={i} position={[0, height + 0.85, f * size]} material={materials.bronze}>
-            <boxGeometry args={[size * 0.78, 0.06, 0.08]} />
+        <mesh position={[0, height + 0.56, 0]} castShadow receiveShadow material={materials.limestone}>
+          <boxGeometry args={[size * 0.52, 0.76, size * 0.52]} />
+        </mesh>
+        <mesh position={[0, height + 0.74, 0]}>
+          <boxGeometry args={[size * 0.54, 0.14, size * 0.54]} />
+          <meshStandardMaterial ref={crownGlowMatRef} color="#E9D6BD" emissive="#FFC982" emissiveIntensity={0.25} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, height + 1.06, 0]} castShadow material={materials.bronze}>
+          <boxGeometry args={[size * 0.88, 0.06, size * 0.88]} />
+        </mesh>
+        {[-0.3, -0.15, 0, 0.15, 0.3].map((f, i) => (
+          <mesh key={i} position={[0, height + 1.02, f * size]} material={materials.soffitWood}>
+            <boxGeometry args={[size * 0.82, 0.05, 0.12]} />
           </mesh>
         ))}
 
-        {/* Selected floor band highlight (subtle warm copper frame) */}
         {selectedFloor && bandHeight > 0.4 && (
           <mesh position={[0, bandCenterY, 0]}>
-            <boxGeometry args={[size + 0.52, bandHeight, size + 0.52]} />
+            <boxGeometry args={[size + 0.96, bandHeight, size + 0.96]} />
             <meshBasicMaterial color="#C48A67" wireframe transparent opacity={0.55} />
           </mesh>
         )}

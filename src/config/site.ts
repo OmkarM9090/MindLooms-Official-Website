@@ -42,9 +42,9 @@ export const contactInfo = {
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || null,
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || null,
   socials: [
-    { label: "LinkedIn", href: process.env.NEXT_PUBLIC_LINKEDIN_URL || null },
-    { label: "Instagram", href: process.env.NEXT_PUBLIC_INSTAGRAM_URL || null },
-    { label: "X", href: process.env.NEXT_PUBLIC_X_URL || null },
+    { label: "LinkedIn", href: process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/company/mindlooms/home/" },
+    { label: "Instagram", href: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/mindlooms.in/" },
+    { label: "X", href: process.env.NEXT_PUBLIC_X_URL || "https://x.com/mindloomshq" },
     { label: "YouTube", href: process.env.NEXT_PUBLIC_YOUTUBE_URL || null },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href?.startsWith("https://"))),
 } as const;

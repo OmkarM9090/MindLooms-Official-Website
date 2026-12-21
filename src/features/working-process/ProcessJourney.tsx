@@ -72,7 +72,6 @@ function KineticLockup({
       const cross = lockupRef.current.querySelector<HTMLElement>("[data-scross]");
       if (!chars.length) return;
 
-      const isDesktop = window.innerWidth >= 1024;
       const tl = gsap.timeline();
 
       chars.forEach((ch, idx) => {
@@ -85,7 +84,6 @@ function KineticLockup({
             rotation: off.rot,
             scale: off.scale,
             opacity: 0,
-            filter: isDesktop ? "blur(5px)" : "blur(2.5px)",
           },
           {
             x: 0,
@@ -93,12 +91,10 @@ function KineticLockup({
             rotation: 0,
             scale: 1,
             opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.82,
+            duration: 0.78,
             ease: "expo.out",
-            clearProps: "filter",
           },
-          idx * 0.028,
+          idx * 0.025,
         );
       });
 
@@ -116,35 +112,21 @@ function KineticLockup({
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
     if (!enabled || e.pointerType !== "mouse" || !lockupRef.current) return;
+    const box = lockupRef.current.getBoundingClientRect();
+    const nx = (e.clientX - box.left) / Math.max(1, box.width) - 0.5;
+    const ny = (e.clientY - box.top) / Math.max(1, box.height) - 0.5;
     const chars = lockupRef.current.querySelectorAll<HTMLElement>("[data-schar]");
-    for (const ch of chars) {
-      const r = ch.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const dx = cx - e.clientX;
-      const dy = cy - e.clientY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 110 && dist > 0.5) {
-        const force = (1 - dist / 110) * 14;
-        gsap.to(ch, {
-          x: (dx / dist) * force,
-          y: (dy / dist) * force,
-          rotation: (dx / dist) * 6,
-          duration: 0.32,
-          ease: "power3.out",
-          overwrite: "auto",
-        });
-      } else {
-        gsap.to(ch, {
-          x: 0,
-          y: 0,
-          rotation: 0,
-          duration: 0.55,
-          ease: "expo.out",
-          overwrite: "auto",
-        });
-      }
-    }
+    chars.forEach((ch, idx) => {
+      const wave = Math.sin(idx * 0.9 + nx * 4);
+      gsap.to(ch, {
+        x: nx * 12 + wave * 4,
+        y: ny * 10 - wave * 3,
+        rotation: nx * 5,
+        duration: 0.35,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    });
   }
 
   function handlePointerLeave() {

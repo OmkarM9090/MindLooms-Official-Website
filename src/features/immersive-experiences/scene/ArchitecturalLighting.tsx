@@ -14,13 +14,14 @@ type Props = {
 
 /**
  * Smoothly interpolates sun position, color temperature, sky, fog, exposure,
- * and interior window glow between Daylight, Golden Hour, and Night.
- * Also blends toward Golden Hour during Act 04 (65%–85% scroll) when in default Daylight mode.
+ * warm entrance/courtyard practical glow, and interior window glow.
  */
 export function ArchitecturalLighting({ mode, scrollProgress, glowRef }: Props) {
   const sunRef = useRef<THREE.DirectionalLight>(null);
   const hemiRef = useRef<THREE.HemisphereLight>(null);
   const fillRef = useRef<THREE.DirectionalLight>(null);
+  const arrivalLightRef = useRef<THREE.PointLight>(null);
+  const poolLightRef = useRef<THREE.PointLight>(null);
 
   const curRef = useRef({
     sky: new THREE.Color(LIGHTING_PRESETS.day.sky),
@@ -36,26 +37,28 @@ export function ArchitecturalLighting({ mode, scrollProgress, glowRef }: Props) 
     exposure: LIGHTING_PRESETS.day.exposure,
     windowGlow: LIGHTING_PRESETS.day.windowGlow,
     tgtSky: new THREE.Color(),
+    tgtFog: new THREE.Color(),
     tgtSunColor: new THREE.Color(),
     tgtHemiSky: new THREE.Color(),
     tgtHemiGround: new THREE.Color(),
     tgtFillColor: new THREE.Color(),
     tgtSunPos: new THREE.Vector3(),
+    tmpColor: new THREE.Color(),
   });
 
   useFrame((state, dt) => {
     const cur = curRef.current;
     const base = LIGHTING_PRESETS[mode];
-    // Act 04 (scroll 65%–85%): if user is in default Daylight, gently warm toward Golden Hour
     const p = scrollProgress.current;
     const autoWarm = mode === "day" ? THREE.MathUtils.smoothstep(p, 0.62, 0.85) * 0.85 : 0;
     const golden = LIGHTING_PRESETS.golden;
 
-    cur.tgtSky.set(base.sky).lerp(cur.tgtSunColor.set(golden.sky), autoWarm);
-    cur.tgtSunColor.set(base.sunColor).lerp(cur.tgtHemiSky.set(golden.sunColor), autoWarm);
-    cur.tgtHemiSky.set(base.hemiSky).lerp(cur.tgtHemiGround.set(golden.hemiSky), autoWarm);
-    cur.tgtHemiGround.set(base.hemiGround);
-    cur.tgtFillColor.set(base.fillColor);
+    cur.tgtSky.set(base.sky).lerp(cur.tmpColor.set(golden.sky), autoWarm);
+    cur.tgtFog.set(base.fog).lerp(cur.tmpColor.set(golden.fog), autoWarm);
+    cur.tgtSunColor.set(base.sunColor).lerp(cur.tmpColor.set(golden.sunColor), autoWarm);
+    cur.tgtHemiSky.set(base.hemiSky).lerp(cur.tmpColor.set(golden.hemiSky), autoWarm);
+    cur.tgtHemiGround.set(base.hemiGround).lerp(cur.tmpColor.set(golden.hemiGround), autoWarm);
+    cur.tgtFillColor.set(base.fillColor).lerp(cur.tmpColor.set(golden.fillColor), autoWarm);
     cur.tgtSunPos.set(...base.sunPos).lerp(new THREE.Vector3(...golden.sunPos), autoWarm);
 
     const tgtSunInt = THREE.MathUtils.lerp(base.sunIntensity, golden.sunIntensity, autoWarm);
@@ -64,8 +67,9 @@ export function ArchitecturalLighting({ mode, scrollProgress, glowRef }: Props) 
     const tgtExp = THREE.MathUtils.lerp(base.exposure, golden.exposure, autoWarm);
     const tgtGlow = THREE.MathUtils.lerp(base.windowGlow, golden.windowGlow, autoWarm);
 
-    const k = 1 - Math.exp(-Math.min(dt, 0.05) * 5.0);
+    const k = 1 - Math.exp(-Math.min(dt, 0.05) * 7.5);
     cur.sky.lerp(cur.tgtSky, k);
+    cur.fog.lerp(cur.tgtFog, k);
     cur.sunPos.lerp(cur.tgtSunPos, k);
     cur.sunColor.lerp(cur.tgtSunColor, k);
     cur.hemiSky.lerp(cur.tgtHemiSky, k);
@@ -79,7 +83,7 @@ export function ArchitecturalLighting({ mode, scrollProgress, glowRef }: Props) 
     glowRef.current = cur.windowGlow;
 
     if (state.scene.background instanceof THREE.Color) state.scene.background.copy(cur.sky);
-    if (state.scene.fog instanceof THREE.Fog) state.scene.fog.color.copy(cur.sky);
+    if (state.scene.fog instanceof THREE.Fog) state.scene.fog.color.copy(cur.fog);
     state.gl.toneMappingExposure = cur.exposure;
 
     if (sunRef.current) {
@@ -96,19 +100,29 @@ export function ArchitecturalLighting({ mode, scrollProgress, glowRef }: Props) 
       fillRef.current.color.copy(cur.fillColor);
       fillRef.current.intensity = cur.fillIntensity;
     }
+    if (arrivalLightRef.current) {
+      arrivalLightRef.current.intensity = 0.6 + cur.windowGlow * 8.5;
+    }
+    if (poolLightRef.current) {
+      poolLightRef.current.intensity = 0.3 + cur.windowGlow * 5.0;
+    }
 
     const diff =
       Math.abs(tgtSunInt - cur.sunIntensity) +
       Math.abs(tgtGlow - cur.windowGlow) +
+      Math.abs(tgtExp - cur.exposure) +
       cur.sunPos.distanceTo(cur.tgtSunPos) * 0.05;
-    if (diff > 0.004) state.invalidate();
+    if (diff > 0.002) state.invalidate();
   });
 
   return (
     <>
       <color attach="background" args={[LIGHTING_PRESETS.day.sky]} />
-      <fog attach="fog" args={[LIGHTING_PRESETS.day.fog, 48, 130]} />
-      <hemisphereLight ref={hemiRef} args={[LIGHTING_PRESETS.day.hemiSky, LIGHTING_PRESETS.day.hemiGround, LIGHTING_PRESETS.day.hemiIntensity]} />
+      <fog attach="fog" args={[LIGHTING_PRESETS.day.fog, 55, 148]} />
+      <hemisphereLight
+        ref={hemiRef}
+        args={[LIGHTING_PRESETS.day.hemiSky, LIGHTING_PRESETS.day.hemiGround, LIGHTING_PRESETS.day.hemiIntensity]}
+      />
       <directionalLight
         ref={sunRef}
         position={LIGHTING_PRESETS.day.sunPos}
@@ -117,20 +131,24 @@ export function ArchitecturalLighting({ mode, scrollProgress, glowRef }: Props) 
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
-        shadow-camera-near={5}
-        shadow-camera-far={90}
-        shadow-camera-left={-26}
-        shadow-camera-right={26}
-        shadow-camera-top={26}
+        shadow-camera-near={6}
+        shadow-camera-far={85}
+        shadow-camera-left={-22}
+        shadow-camera-right={22}
+        shadow-camera-top={24}
         shadow-camera-bottom={-14}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
       <directionalLight
         ref={fillRef}
-        position={[24, 12, 22]}
+        position={[26, 14, 24]}
         intensity={LIGHTING_PRESETS.day.fillIntensity}
         color={LIGHTING_PRESETS.day.fillColor}
       />
+      {/* Warm architectural soffit bounce lights (no shadow casting -> zero shadow cost) */}
+      <pointLight ref={arrivalLightRef} position={[5.5, 2.35, 6.4]} color="#FFD6A0" intensity={1.2} distance={14} decay={1.6} />
+      <pointLight ref={poolLightRef} position={[-3.2, 1.85, 4.4]} color="#88CED4" intensity={0.8} distance={12} decay={1.8} />
     </>
   );
 }

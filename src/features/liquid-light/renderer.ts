@@ -49,16 +49,16 @@ export function mountLiquid(canvas: HTMLCanvasElement) {
     const interval = previous ? now - previous : 0;
     const dt = Math.min(interval, 80) / 1000;
     previous = now;
-    // Only downsample after sustained pressure, never in response to a single late frame.
-    slowFrames = interval > 31 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames > 8 && scale > 0.57) {
+    // Downsample proactively when sustained frames slip below ~48fps so mobile & laptops stay smooth.
+    slowFrames = interval > 21 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    if (slowFrames > 6 && scale > 0.5) {
       scale *= 0.8;
       slowFrames = 0;
       dirty = true;
     }
     if (dirty) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      const ratio = scale * Math.min(devicePixelRatio, 2, Math.sqrt((phone.matches ? 470000 : 1100000) / (w * h)));
+      const ratio = scale * Math.min(devicePixelRatio, 1.5, Math.sqrt((phone.matches ? 290000 : 620000) / (w * h)));
       canvas.width = Math.max(1, Math.round(w * ratio));
       canvas.height = Math.max(1, Math.round(h * ratio));
       gl.viewport(0, 0, canvas.width, canvas.height);

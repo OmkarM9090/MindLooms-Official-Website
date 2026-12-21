@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createArchitecturalMaterials } from "../scene/ArchitecturalMaterials";
 import { ArchitecturalLighting } from "../scene/ArchitecturalLighting";
+import { EnvironmentSky } from "../scene/EnvironmentSky";
 import { ArchitecturalTower } from "../scene/BuildingModel";
 import { Landscaping } from "../scene/Landscaping";
 import { CAM_TARGETS, CAM_WAYPOINTS, type FloorBand } from "../config/camera-presets";
@@ -197,6 +198,7 @@ function ArchitecturalWorld({ bridge }: { bridge: SceneBridge }) {
 
   return (
     <>
+      <EnvironmentSky mode={bridge.lightingMode} scrollProgress={bridge.progress} />
       <ArchitecturalLighting mode={bridge.lightingMode} scrollProgress={bridge.progress} glowRef={glowRef} />
       <Landscaping materials={materials} glowRef={glowRef} />
       <ArchitecturalTower
@@ -230,14 +232,14 @@ export default function ArchScene({ bridge }: { bridge: SceneBridge }) {
     <Canvas
       shadows
       frameloop="demand"
-      dpr={[1, 1.5]}
+      dpr={[1, 1.35]}
       camera={{ fov: 36, near: 0.5, far: 260, position: CAM_WAYPOINTS[0] }}
       gl={{
         antialias: true,
         powerPreference: "high-performance",
         alpha: false,
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.08,
+        toneMappingExposure: 1.04,
       }}
       onCreated={() => bridge.onReady()}
       style={{ position: "absolute", inset: 0 }}

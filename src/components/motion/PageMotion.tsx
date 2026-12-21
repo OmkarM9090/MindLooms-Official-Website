@@ -78,7 +78,6 @@ export function PageMotion() {
           /* ---------- First viewport (Optical Refraction Reveal + coordinated hero entrance) ---------- */
           const heroItems = q("[data-hero]:not([data-hero-lines])");
           const heroLines = q("[data-hero-lines]");
-          const blurAmt = desktop ? "8px" : "4px";
           if (heroItems.length || heroLines.length) {
             gsap.set(heroItems, { autoAlpha: 0, y: T.distance.md });
             cleanups.push(
@@ -96,10 +95,9 @@ export function PageMotion() {
                         self.lines,
                         {
                           yPercent: 78,
-                          scaleY: 1.08,
-                          skewX: desktop ? -2 : -1.2,
+                          scaleY: 1.06,
+                          skewX: desktop ? -1.8 : -1,
                           opacity: 0,
-                          filter: `blur(${blurAmt})`,
                           transformOrigin: "0% 100%",
                         },
                         {
@@ -107,21 +105,20 @@ export function PageMotion() {
                           scaleY: 1,
                           skewX: 0,
                           opacity: 1,
-                          filter: "blur(0px)",
-                          duration: desktop ? 0.88 : 0.76,
-                          stagger: 0.065,
+                          duration: desktop ? 0.82 : 0.7,
+                          stagger: 0.06,
                           ease: T.ease.expo,
-                          clearProps: "filter,transform",
+                          clearProps: "transform",
                         },
                       ),
                   }));
                 });
-                tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.045 }, 0.08);
+                tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.56, stagger: 0.04 }, 0.06);
               }),
             );
           }
 
-          /* ---------- Headings: Optical Refraction Reveal ---------- */
+          /* ---------- Headings: Clean Masked Reveal (GPU-composited, zero blur repaints) ---------- */
           q('[data-fx="lines"]').forEach((el) => {
             splits.push(
               SplitText.create(el, {
@@ -133,23 +130,19 @@ export function PageMotion() {
                   gsap.fromTo(
                     self.lines,
                     {
-                      yPercent: 76,
-                      scaleY: 1.07,
-                      skewX: desktop ? -1.8 : -1,
+                      yPercent: 74,
+                      scaleY: 1.05,
                       opacity: 0,
-                      filter: `blur(${blurAmt})`,
                       transformOrigin: "0% 100%",
                     },
                     {
                       yPercent: 0,
                       scaleY: 1,
-                      skewX: 0,
                       opacity: 1,
-                      filter: "blur(0px)",
-                      duration: desktop ? 0.86 : 0.74,
-                      stagger: 0.065,
+                      duration: desktop ? 0.78 : 0.66,
+                      stagger: 0.055,
                       ease: T.ease.expo,
-                      clearProps: "filter,transform",
+                      clearProps: "transform",
                       scrollTrigger: start(el, "top 88%"),
                     },
                   ),
@@ -238,17 +231,11 @@ export function PageMotion() {
             });
           });
 
-          // Only mask the presentation frames, leaving both sticky tracks and their controls intact.
+          // Pure transform/opacity reveals (avoids repainting large clipPath layers over WebGL canvases).
           q('#platform [data-fx="zoom"]').forEach((el) => {
             gsap.from(el, {
-              clipPath: "inset(22% 46% round 6rem)", duration: .95, ease: "power3.inOut",
-              clearProps: "clipPath", scrollTrigger: start(el, "top 92%"),
-            });
-          });
-          q("#experiences > div:nth-child(2) > div > div:first-child").forEach((el) => {
-            gsap.from(el, {
-              clipPath: "inset(12% 0%)", duration: 1.1, ease: "power3.inOut",
-              clearProps: "clipPath", scrollTrigger: start(el, "top 90%"),
+              opacity: 0, y: 24, duration: .75, ease: "power3.out",
+              clearProps: "transform,opacity", scrollTrigger: start(el, "top 92%"),
             });
           });
           q('[data-fx="align"]').forEach((el) => {

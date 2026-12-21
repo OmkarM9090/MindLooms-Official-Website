@@ -260,7 +260,7 @@ function ArchitectureStage({
       const h = canvas.clientHeight;
       if (!w || !h) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const pw = Math.round(w * dpr);
       const ph = Math.round(h * dpr);
       if (canvas.width !== pw || canvas.height !== ph) {
@@ -679,7 +679,7 @@ function AutomationStage({ active }: { active: boolean }) {
     const measure = () => {
       const wr = wrap.getBoundingClientRect();
       if (!wr.width || !wr.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(wr.width * dpr);
       canvas.height = Math.round(wr.height * dpr);
 
@@ -729,7 +729,7 @@ function AutomationStage({ active }: { active: boolean }) {
       const wr = wrap.getBoundingClientRect();
       const segs = segmentsRef.current;
       if (!wr.width || !segs) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       ctx.save();
       ctx.scale(dpr, dpr);
