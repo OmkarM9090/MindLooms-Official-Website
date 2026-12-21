@@ -1,0 +1,182 @@
+.runway {
+  position: relative;
+  background:
+    radial-gradient(ellipse 64% 58% at 22% 54%, rgb(168 93 58 / 0.14), transparent 64%),
+    radial-gradient(ellipse 54% 52% at 82% 46%, rgb(82 107 96 / 0.09), transparent 62%),
+    #080908;
+  color: var(--c-text);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.stickyFrame {
+  position: relative;
+}
+
+@media (min-width: 64rem) {
+  .enhancedRunway {
+    min-height: 195vh;
+  }
+  .enhancedRunway .stickyFrame {
+    position: sticky;
+    top: 4rem;
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    align-items: center;
+  }
+}
+
+.stageNav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(12px);
+}
+
+.stagePill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: #a6a8a2;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.stagePill:hover {
+  color: #fafaf8;
+}
+
+.stagePill[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.1);
+  color: #fafaf8;
+}
+
+.progressBar {
+  position: absolute;
+  inset: auto 0.75rem 3px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-copper-soft), var(--color-champagne));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.autoToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #a6a8a2;
+  cursor: pointer;
+}
+
+.autoDot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  border: 1px solid #a6a8a2;
+}
+
+.autoToggle[aria-pressed="true"] {
+  color: #fafaf8;
+}
+
+.autoToggle[aria-pressed="true"] .autoDot {
+  background: var(--color-copper-soft);
+  border-color: var(--color-copper-soft);
+  box-shadow: 0 0 0 3px rgb(196 138 103 / 0.2);
+}
+
+/* Stack active panel cleanly when enhanced; list all panels sequentially without JS or reduced motion */
+.gridPanels {
+  display: grid;
+  gap: 3.5rem;
+  list-style: none;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.enhancedRunway .gridPanels {
+  gap: 0;
+}
+
+.enhancedRunway .panel {
+  grid-area: 1 / 1;
+}
+
+.enhancedRunway .panel:not([data-current]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Giant scattered-letter typography lockup */
+.lockup {
+  position: relative;
+  margin-top: 1.25rem;
+  padding-block: 0.75rem;
+  cursor: default;
+}
+
+.wordRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.34em;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.4vw, 4.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: #fafaf8;
+}
+
+.word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.cross {
+  display: inline-block;
+  font-weight: 500;
+  color: var(--color-copper-soft);
+  will-change: transform, opacity;
+}
+
+@media (max-width: 39.999rem) {
+  .wordRow {
+    font-size: clamp(1.95rem, 9.6vw, 2.75rem);
+    gap: 0.18em 0.26em;
+  }
+  .stageNav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .stagePill {
+    padding: 0 0.55rem;
+    font-size: 0.78rem;
+  }
+  .autoToggle {
+    padding: 0 0.5rem;
+  }
+}

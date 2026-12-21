@@ -29,7 +29,7 @@
   white-space: nowrap;
   transition: color .25s;
 }
-.belt li:hover { color: var(--color-champagne); }
+.belt li:hover { color: var(--c-accent); }
 @media (prefers-reduced-motion: no-preference) {
   .belt ul { animation: travel 40s linear infinite; }
   .belt:is(:hover, :active) ul { animation-play-state: paused; }

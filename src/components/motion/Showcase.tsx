@@ -8,11 +8,12 @@ import styles from "./showcase.module.css";
 type Props = {
   label: string;
   labels: string[];
+  interval?: number;
   children: ReactNode;
 };
 
 /** Static list first. Only enhance when motion is allowed and the page is hydrated. */
-export function Showcase({ label, labels, children }: Props) {
+export function Showcase({ label, labels, interval = 4.2, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -61,24 +62,36 @@ export function Showcase({ label, labels, children }: Props) {
     if (!enabled || !visible) return;
     const panel = items[stage];
     const timeline = gsap.timeline();
-    timeline.fromTo(panel.children, { x: 20, opacity: 0 }, {
-      x: 0, opacity: 1, duration: .65, stagger: .09, ease: "power3.out", clearProps: "transform,opacity",
-    }).fromTo(panel.querySelectorAll("[data-part]"), { y: 16, opacity: 0 }, {
-      y: 0, opacity: 1, duration: .74, stagger: .22, ease: "power2.out", clearProps: "transform,opacity",
-    }, .15);
+    timeline.fromTo(panel.children, { x: 18, opacity: 0 }, {
+      x: 0, opacity: 1, duration: .52, stagger: .07, ease: "power3.out", clearProps: "transform,opacity",
+    }).fromTo(panel.querySelectorAll("[data-part]"), { y: 14, scale: .97, opacity: 0 }, {
+      y: 0, scale: 1, opacity: 1, duration: .58, stagger: .12, ease: "expo.out", clearProps: "transform,opacity",
+    }, .08);
     const traces = panel.querySelectorAll("[data-trace]");
     if (traces.length) timeline.fromTo(traces, { strokeDasharray: 1, strokeDashoffset: 1 }, {
-      strokeDashoffset: 0, stagger: .65, duration: 1.15, ease: "power2.inOut",
-    }, .6);
+      strokeDashoffset: 0, stagger: .24, duration: .72, ease: "power2.inOut",
+    }, .24);
+    const pulses = panel.querySelectorAll("[data-pulse]");
+    if (pulses.length) {
+      gsap.fromTo(pulses, { scale: .85, opacity: .85, transformOrigin: "50% 50%" }, {
+        scale: 1.55, opacity: 0, duration: 1.6, stagger: .3, repeat: -1, ease: "power2.out",
+      });
+    }
+    const packets = panel.querySelectorAll("[data-packet]");
+    if (packets.length) {
+      gsap.fromTo(packets, { strokeDashoffset: 1 }, {
+        strokeDashoffset: -1, duration: 1.8, stagger: .35, repeat: -1, ease: "none",
+      });
+    }
   }, { scope: root, dependencies: [stage, enabled, visible], revertOnUpdate: true });
 
   useGSAP(() => {
     if (!playing) return;
     gsap.fromTo("[aria-pressed=true] [data-timer]", { scaleX: 0 }, {
-      scaleX: 1, duration: 7, ease: "none",
+      scaleX: 1, duration: interval, ease: "none",
       onComplete: () => setStage(i => (i + 1) % count),
     });
-  }, { scope: root, dependencies: [stage, playing, count], revertOnUpdate: true });
+  }, { scope: root, dependencies: [stage, playing, count, interval], revertOnUpdate: true });
 
   function select(i: number) {
     setManual(true);
@@ -98,7 +111,7 @@ export function Showcase({ label, labels, children }: Props) {
               <span data-timer="" aria-hidden="true" />
             </button>
           ))}
-          <button type="button" className={styles.auto} aria-label={"Auto playback for " + label}
+          <button type="button" className={styles.auto} aria-label={"Automatic playback for " + label}
             aria-pressed={!manual} onClick={() => setManual(m => !m)}>Auto</button>
         </div>
       )}
