@@ -57,6 +57,24 @@ export function PageMotion() {
           const { motion, desktop } = ctx.conditions as { motion: boolean; desktop: boolean };
           if (!motion) return;
 
+          const events = new AbortController();
+          if (desktop) {
+            const controls = q("header .btn-primary, .home-hero .btn");
+            for (const button of controls) {
+              const x = gsap.quickTo(button, "x", { duration: .38, ease: "power3.out" });
+              const y = gsap.quickTo(button, "y", { duration: .38, ease: "power3.out" });
+              const reset = () => { x(0); y(0); };
+              button.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "mouse") return;
+                const box = button.getBoundingClientRect();
+                x((e.clientX - box.left - box.width / 2) * .08);
+                y((e.clientY - box.top - box.height / 2) * .18);
+              }, { signal: events.signal });
+              button.addEventListener("pointerleave", reset, { signal: events.signal });
+              button.addEventListener("blur", reset, { signal: events.signal });
+            }
+          }
+
           /* ---------- First viewport (Optical Refraction Reveal + coordinated hero entrance) ---------- */
           const heroItems = q("[data-hero]:not([data-hero-lines])");
           const heroLines = q("[data-hero-lines]");
@@ -68,7 +86,7 @@ export function PageMotion() {
                 const tl = gsap.timeline({ defaults: { ease: T.ease.expo } });
                 heroLines.forEach((el) => {
                   gsap.set(el, { autoAlpha: 1 });
-                  SplitText.create(el, {
+                  splits.push(SplitText.create(el, {
                     type: "lines",
                     mask: "lines",
                     linesClass: "split-line",
@@ -96,7 +114,7 @@ export function PageMotion() {
                           clearProps: "filter,transform",
                         },
                       ),
-                  });
+                  }));
                 });
                 tl.to(heroItems, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.045 }, 0.08);
               }),
@@ -220,6 +238,26 @@ export function PageMotion() {
             });
           });
 
+          // Only mask the presentation frames, leaving both sticky tracks and their controls intact.
+          q('#platform [data-fx="zoom"]').forEach((el) => {
+            gsap.from(el, {
+              clipPath: "inset(22% 46% round 6rem)", duration: .95, ease: "power3.inOut",
+              clearProps: "clipPath", scrollTrigger: start(el, "top 92%"),
+            });
+          });
+          q("#experiences > div:nth-child(2) > div > div:first-child").forEach((el) => {
+            gsap.from(el, {
+              clipPath: "inset(12% 0%)", duration: 1.1, ease: "power3.inOut",
+              clearProps: "clipPath", scrollTrigger: start(el, "top 90%"),
+            });
+          });
+          q('[data-fx="align"]').forEach((el) => {
+            gsap.from(Array.from(el.children), {
+              x: desktop ? 38 : 12, stagger: .065, duration: .8, clearProps: "transform",
+              scrollTrigger: start(el),
+            });
+          });
+
           /* ---------- Sideways typography (transform only) ---------- */
           q("[data-sideways]").forEach((el) => {
             gsap.fromTo(
@@ -233,20 +271,7 @@ export function PageMotion() {
             );
           });
 
-          /* ---------- Mobile sticky card stack (recedes as next card slides over) ---------- */
           if (!desktop) {
-            q('[data-fx="mobile-stack"]').forEach((el) => {
-              const cards = Array.from(el.children) as HTMLElement[];
-              cards.slice(0, -1).forEach((card, i) => {
-                gsap.to(card, {
-                  scale: 0.93,
-                  opacity: 0.84,
-                  transformOrigin: "50% 0%",
-                  ease: "none",
-                  scrollTrigger: { trigger: cards[i + 1], start: "top 78%", end: "top 24%", scrub: true },
-                });
-              });
-            });
             q('[data-fx="zoom"]').forEach((el) => {
               gsap.fromTo(
                 el,
@@ -263,20 +288,6 @@ export function PageMotion() {
 
           /* ---------- Desktop-only depth effects ---------- */
           if (desktop) {
-            q("[data-desktop-cascade]").forEach((el) => {
-              gsap.from(Array.from(el.children), {
-                opacity: 0,
-                y: 36,
-                scale: 0.94,
-                rotationX: 8,
-                transformPerspective: 1200,
-                transformOrigin: "50% 100%",
-                duration: 0.85,
-                stagger: 0.14,
-                ease: T.ease.expo,
-                scrollTrigger: start(el, "top 86%"),
-              });
-            });
             q('[data-fx="stack"]').forEach((el) => {
               const cards = Array.from(el.children) as HTMLElement[];
               cards.slice(0, -1).forEach((card, i) => {
@@ -315,6 +326,7 @@ export function PageMotion() {
           }
 
           return () => {
+            events.abort();
             splits.forEach((s) => s.revert());
           };
         },

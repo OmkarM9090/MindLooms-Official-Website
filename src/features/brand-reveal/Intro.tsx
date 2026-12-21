@@ -1,171 +1,118 @@
 "use client";
 
 import { useRef } from "react";
-import { LOGO_FULL_VIEWBOX, SYMBOL_PATHS, WORDMARK_PATHS } from "@/components/brand/logo-geometry";
-import { intro, motionTokens } from "@/config/tokens";
+import { LogoFull } from "@/components/brand/Logo";
+import { INFINITY_TRACK, LOGO_FULL_VIEWBOX, WORDMARK_PATHS } from "@/components/brand/logo-geometry";
+import { colors, intro } from "@/config/tokens";
 import { gsap, useGSAP } from "@/lib/gsap";
 
-/**
- * BEYOND INFINITY — signature opening experience using the official Mindlooms reveal SVG.
- *
- * Act 01 (0–250ms):   White/porcelain surface awakens with a momentary brushed-copper glint.
- * Act 02 (250–600ms): `symbol-leading`, `symbol-arch`, and `symbol-terminal` fold into the exact Mindlooms symbol.
- * Act 03 (600–950ms): `wordmark-main` + `wordmark-infinity` reveal with a continuous motion trace around the double-o.
- * Act 04 (950–1300ms): Spatial aperture centered on the infinity connection expands to reveal the live website beneath.
- * Act 05 (1300–1650ms): Aperture clears the viewport; hero settles in one continuous shot.
- *
- * Watchdog: 2100ms JS hard timeout + CSS failsafe + tap/Escape skip. Plays once per tab session.
- */
+/** Optical Origin. The opening is decorative and never waits for WebGL. */
 export function Intro() {
   const root = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = root.current;
-      const html = document.documentElement;
-      if (!el || html.dataset.intro !== "play") return;
+  useGSAP(() => {
+    const el = root.current;
+    const html = document.documentElement;
+    if (!el || html.dataset.intro !== "play") return;
+    const events = new AbortController();
+    const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+    let handedOff = false;
+    function handoff() {
+      if (handedOff) return;
+      handedOff = true;
+      try {
+        sessionStorage.setItem(intro.storageKey, "1");
+      } catch { /* Session storage may be blocked. */ }
+      window.dispatchEvent(new Event(intro.doneEvent));
+    }
+    function cleanup() {
+      clearTimeout(timeout);
+      events.abort();
+      timeline.kill();
+    }
+    function finish() {
+      cleanup();
+      html.dataset.intro = "done";
+      handoff();
+    }
+    const timeout = window.setTimeout(finish, intro.hardTimeoutMs);
+    const { signal } = events;
+    document.addEventListener("visibilitychange", () => document.hidden && finish(), { signal });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Tab") finish();
+    }, { signal });
+    el.addEventListener("pointerdown", finish, { signal });
+    window.addEventListener("wheel", finish, { signal, passive: true });
 
-      const q = gsap.utils.selector(el);
-      const glint = el.querySelector<HTMLElement>("[data-intro-glint]")!;
-      const logoSvg = el.querySelector<SVGSVGElement>("[data-intro-logo]")!;
-      const symLead = el.querySelector<SVGPathElement>("#reveal-symbol-leading")!;
-      const symArch = el.querySelector<SVGPathElement>("#reveal-symbol-arch")!;
-      const symTerm = el.querySelector<SVGPathElement>("#reveal-symbol-terminal")!;
-      const wordMain = el.querySelector<SVGPathElement>("#reveal-wordmark-main")!;
-      const wordInf = el.querySelector<SVGPathElement>("#reveal-wordmark-infinity")!;
-      const infPulse = el.querySelector<SVGPathElement>("[data-infinity-pulse]")!;
-      const apertureHole = el.querySelector<SVGCircleElement>("[data-aperture-hole]")!;
+    // The hole and copper meniscus share the optical centre of the connected double-o.
+    const lockup = el.querySelector<HTMLElement>("[data-intro-logo]")!;
+    const x = el.clientWidth / 2 + lockup.offsetWidth * (447 / 592 - .5);
+    const y = el.clientHeight / 2;
+    const radius = Math.hypot(x, y) + 30;
+    gsap.set("[data-hole], [data-lens]", { attr: { cx: x, cy: y } });
+    gsap.set("[data-reflection]", { strokeDasharray: ".26 1", strokeDashoffset: .26 });
 
-      let finished = false;
-      let handedOff = false;
-
-      const markSessionSeen = () => {
-        try {
-          sessionStorage.setItem(intro.storageKey, "1");
-        } catch {
-          /* storage unavailable */
-        }
-      };
-
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        markSessionSeen();
-        window.clearTimeout(hardTimeout);
-        document.removeEventListener("visibilitychange", onVisibility);
-        window.removeEventListener("keydown", onKey);
-        html.dataset.intro = "done";
-        if (!handedOff) window.dispatchEvent(new Event(intro.doneEvent));
-        tl.kill();
-        gsap.killTweensOf([el, glint, logoSvg, symLead, symArch, symTerm, wordMain, wordInf, infPulse, apertureHole]);
-      };
-
-      const onVisibility = () => document.hidden && finish();
-      const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
-      const hardTimeout = window.setTimeout(finish, intro.hardTimeoutMs);
-      document.addEventListener("visibilitychange", onVisibility);
-      window.addEventListener("keydown", onKey);
-      el.addEventListener("pointerdown", finish, { once: true });
-
-      // Deterministic initial states
-      gsap.set(glint, { xPercent: -110, opacity: 0 });
-      gsap.set(logoSvg, { opacity: 1, scale: 1 });
-      gsap.set(symLead, { x: -34, y: 20, opacity: 0, transformOrigin: "50% 50%" });
-      gsap.set(symArch, { y: -26, scale: 0.92, opacity: 0, transformOrigin: "50% 50%" });
-      gsap.set(symTerm, { x: 28, y: 18, opacity: 0, transformOrigin: "50% 50%" });
-      gsap.set([wordMain, wordInf], { y: 14, opacity: 0 });
-      gsap.set(infPulse, { strokeDasharray: "0.24 1", strokeDashoffset: 1, opacity: 0 });
-      gsap.set(apertureHole, { attr: { r: 0 } });
-
-      const handoff = () => {
-        handedOff = true;
-        markSessionSeen();
-        window.dispatchEvent(new Event(intro.doneEvent));
-      };
-
-      const tl = gsap.timeline({
-        defaults: { ease: motionTokens.ease.out },
-        onComplete: finish,
-      });
-
-      tl
-        // Stage 1 (0–450ms): Brushed copper reflection + precision symbol fold
-        .to(glint, { opacity: 0.78, duration: 0.08 }, 0)
-        .to(glint, { xPercent: 120, duration: 0.44, ease: "power2.inOut" }, 0.02)
-        .to(glint, { opacity: 0, duration: 0.14 }, 0.32)
-        .to(symLead, { x: 0, y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.16)
-        .to(symArch, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.22)
-        .to(symTerm, { x: 0, y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.28)
-
-        // Stage 2 (480–900ms): Wordmark + optical activation along connected double-o
-        .to(wordMain, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, 0.48)
-        .to(wordInf, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, 0.52)
-        .to(infPulse, { opacity: 1, duration: 0.06 }, 0.58)
-        .to(infPulse, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut" }, 0.58)
-        .to(infPulse, { opacity: 0, duration: 0.12 }, 0.86)
-
-        // Stage 3–5 (880–1480ms): Kinetic Surface emergence + aperture handoff to Optical Refraction Reveal
-        .add(handoff, 0.88)
-        .to(logoSvg, { scale: 1.05, opacity: 0, duration: 0.3, ease: "power2.in" }, 0.88)
-        .to(apertureHole, { attr: { r: 1200 }, duration: 0.58, ease: "expo.inOut" }, 0.9);
-
-      return () => {
-        finished = true;
-        window.clearTimeout(hardTimeout);
-        document.removeEventListener("visibilitychange", onVisibility);
-        window.removeEventListener("keydown", onKey);
-        el.removeEventListener("pointerdown", finish);
-        q("*");
-      };
-    },
-    { scope: root },
-  );
+    timeline
+      .fromTo("[data-lens]", { attr: { r: 1 }, opacity: 0 }, {
+        attr: { r: lockup.offsetWidth * .37 }, opacity: .85, duration: .48,
+      }, 0)
+      .fromTo(lockup, { opacity: 0, clipPath: "ellipse(0% 0% at 75% 50%)", scaleY: 1.36, filter: "blur(7px)" },
+        { opacity: 1, scaleY: 1, filter: "blur(0px)", clipPath: "ellipse(85% 150% at 75% 50%)", duration: .54 }, .085)
+      .fromTo("[data-metal]", { xPercent: -100 }, { xPercent: 100, duration: .65, ease: "sine.inOut" }, .09)
+      .to("[data-reflection]", { strokeDashoffset: -1, duration: .5, ease: "sine.inOut" }, .41)
+      .to("[data-lens]", { attr: { r: lockup.offsetWidth * .033 }, duration: .4, ease: "power2.inOut" }, .42)
+      .to(lockup, { scale: 1.13, transformOrigin: "75% 50%", opacity: 0, duration: .26, ease: "power2.in" }, .82)
+      .to("[data-hole], [data-lens]", { attr: { r: radius }, duration: .62, ease: "power3.inOut" }, .83)
+      .call(handoff, [], .94)
+      .eventCallback("onComplete", finish);
+    return cleanup;
+  }, { scope: root });
 
   return (
     <div ref={root} className="intro" aria-hidden="true">
-      {/* Surface with expanding circular spatial aperture mask */}
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <svg className="absolute inset-0 size-full">
         <defs>
-          <mask id="beyond-infinity-mask">
-            <rect width="1600" height="900" fill="#FFFFFF" />
-            {/* Centered near the connected double-o infinity loop */}
-            <circle data-aperture-hole cx="905" cy="450" r="0" fill="#000000" />
+          <mask id="origin-aperture">
+            <rect width="100%" height="100%" fill="white" />
+            <circle data-hole cx="0" cy="0" r="0" fill="black" />
           </mask>
+          <linearGradient id="origin-glass" x2="1" y2=".65">
+            <stop stopColor={colors.copperSoft} />
+            <stop offset=".25" stopColor="white" />
+            <stop offset=".5" stopColor={colors.champagne} />
+            <stop offset=".71" stopColor="white" />
+            <stop offset="1" stopColor={colors.copper} />
+          </linearGradient>
         </defs>
-        <rect width="1600" height="900" fill="#FAF9F6" mask="url(#beyond-infinity-mask)" />
+        <rect width="100%" height="100%" fill="white" mask="url(#origin-aperture)" />
+        <g fill="none" stroke="url(#origin-glass)">
+          <circle data-lens cx="0" cy="0" r="0" strokeWidth="14" strokeOpacity=".24" />
+          <circle data-lens cx="0" cy="0" r="0" strokeWidth="1.5" />
+        </g>
       </svg>
-
-      {/* Act 01: Momentary brushed-copper reflection */}
-      <div
-        data-intro-glint
-        className="pointer-events-none absolute inset-y-0 left-0 w-[45vw] -skew-x-12 bg-gradient-to-r from-transparent via-copper-soft/20 to-transparent will-change-transform"
-      />
-
-      {/* Act 02–03: Exact official animation-ready Mindlooms SVG */}
-      <div className="relative z-10 flex h-full w-full items-center justify-center px-6">
-        <svg
-          data-intro-logo
-          viewBox={LOGO_FULL_VIEWBOX}
-          className="h-auto w-[min(26rem,78vw)] will-change-transform"
-          fill="#111111"
-          fillRule="evenodd"
-        >
-          <path id="reveal-symbol-leading" d={SYMBOL_PATHS.leading} />
-          <path id="reveal-symbol-arch" d={SYMBOL_PATHS.arch} />
-          <path id="reveal-symbol-terminal" d={SYMBOL_PATHS.terminal} />
-          <path id="reveal-wordmark-main" d={WORDMARK_PATHS.main} />
-          <path id="reveal-wordmark-infinity" d={WORDMARK_PATHS.infinity} />
-          {/* Continuous copper motion accent tracing the connected double-o */}
-          <path
-            data-infinity-pulse
-            pathLength={1}
-            d="M 426.5 31 C 414 31, 412 61, 427 61 C 436 61, 443 48, 448 42 C 454 34, 461 31, 467 31 C 481 31, 483 61, 467 61 C 458 61, 452 52, 447 45 C 441 37, 434 31, 426.5 31 Z"
-            fill="none"
-            stroke="#A85D3A"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-        </svg>
+      <div className="relative grid size-full place-items-center">
+        <div data-intro-logo className="relative w-[min(28rem,78vw)]">
+          <LogoFull className="!h-auto !w-full" />
+          <svg viewBox={LOGO_FULL_VIEWBOX} className="absolute inset-0 size-full">
+            <defs>
+              <clipPath id="origin-loop"><path d={WORDMARK_PATHS.infinity} /></clipPath>
+              <linearGradient id="origin-metal">
+                <stop stopColor="white" stopOpacity="0" />
+                <stop offset=".38" stopColor={colors.champagne} />
+                <stop offset=".48" stopColor="white" />
+                <stop offset=".55" stopColor={colors.copperSoft} />
+                <stop offset="1" stopColor="white" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path data-reflection clipPath="url(#origin-loop)" d={INFINITY_TRACK} fill="none"
+              pathLength="1" stroke={colors.copper} strokeWidth="14" strokeLinecap="round" />
+          </svg>
+          <div className="absolute inset-0 [mask:url(/brand/mindlooms-logo-black.svg)_center/contain_no-repeat]">
+            <svg viewBox={LOGO_FULL_VIEWBOX} className="size-full">
+              <rect data-metal width="592" height="93" fill="url(#origin-metal)" />
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
   );

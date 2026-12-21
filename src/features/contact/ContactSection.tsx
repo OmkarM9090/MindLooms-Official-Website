@@ -40,10 +40,10 @@ export function ContactSection({
           <div className="col-span-12 lg:col-span-5">
             <p className="eyebrow">Contact</p>
             <Heading id="contact-title" data-fx="lines" className="mt-5 text-h1 font-semibold">
-              Great things begin with a conversation.
+              What would you like to build?
             </Heading>
             <p className="lead mt-6">
-              Tell us what you are building, improving or imagining. Let us explore how technology can help.
+              Request a product demo, discuss a 3D website or tell us about a process you want to improve.
             </p>
 
             <ol data-fx="stagger" className="mt-10">
@@ -76,7 +76,7 @@ export function ContactSection({
           </div>
 
           <div className="col-span-12 lg:col-span-7">
-            <MeetingPortal />
+            <MeetingPortal calendar={Boolean((process.env.CAL_API_KEY && process.env.CAL_EVENT_TYPE_ID) || process.env.NEXT_PUBLIC_BOOKING_URL?.startsWith("https://"))} />
             <div data-theme="white" data-fx="reveal" className="rounded-lg border border-line bg-white p-6 text-ink shadow-raise sm:p-8 lg:p-10">
               <LazyContactForm source={source} eager={heading === "h1"} />
             </div>

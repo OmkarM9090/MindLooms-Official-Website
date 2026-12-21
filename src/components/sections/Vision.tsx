@@ -32,9 +32,7 @@ export function Vision() {
               Built in India. Designed for a connected world.
             </h2>
             <p className="lead mt-6 max-w-[52ch]">
-              Mindlooms exists to build technology products and digital experiences that are good enough to matter
-              beyond where they began. We are early, and we say so — this is an ambition we are building toward, not a
-              claim about where we are today.
+              Our work starts with housing societies and real estate teams in India. We aim to bring what we learn here to businesses in other markets.
             </p>
 
             <ol data-fx="stagger" className="mt-12 max-w-xl">

@@ -22,8 +22,8 @@ const LIFECYCLE = [
 ];
 
 const PHILOSOPHY = [
-  { t: "Four products, one platform", d: "Activate Mindlooms Sales, Develop, Property or ERP independently or together — sharing one source of truth per entity." },
-  { t: "Built to be operated", d: "Products are designed around the people who run them every day — committees, managers, engineers and security staff." },
+  { t: "Four products, one platform", d: "The suite is designed to share records across sales, development, property management and finance." },
+  { t: "Built to be operated", d: "We design for committees, managers, engineers and security teams who use the software every day." },
   { t: "Intelligent where it matters", d: "Automation handles routine routing, reminders and escalation. People keep the material decisions." },
 ];
 
@@ -34,7 +34,7 @@ export default function ProductsPage() {
       <PageHero
         eyebrow="Products · Mindlooms Real Estate"
         title="One configurable platform. Four focused products."
-        lead="Mindlooms builds proprietary software products for the full real estate and community lifecycle — from property discovery and development through society operations and enterprise finance."
+        lead="Mindlooms builds proprietary software products for the full real estate and community lifecycle, from property discovery and development through society operations and enterprise finance."
       >
         <ButtonLink href="#suite">Explore the 4-product suite</ButtonLink>
         <ButtonLink href="/contact?interest=society-management" variant="secondary" arrow={false}>

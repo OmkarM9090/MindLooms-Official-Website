@@ -10,7 +10,7 @@ const bookingSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(L.nameMax),
   email: z.string().trim().email("Please enter a valid email address.").max(L.emailMax),
   timezone: z.string().trim().min(2).max(64).default("Asia/Kolkata"),
-  slotStart: z.string().trim().optional(),
+  slotStart: z.iso.datetime().optional(),
   preferredWindow: z.string().trim().max(120).optional(),
   note: z.string().trim().max(500).optional(),
   website: z.string().max(0).optional(),
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     return json({ ok: false, error: "Please take a moment before submitting." }, 422);
   }
   if (seenSubmission(data.submissionId)) {
-    return json({ ok: true, mode: "request_received" });
+    return json({ ok: false, error: "Already submitted. Please check your email before trying again." }, 409);
   }
 
   const limit = rateLimit(`booking:${clientIp(req)}`, L.rateMax, L.rateWindowMs);
@@ -86,13 +86,15 @@ export async function POST(req: Request) {
   const calEventId = Number(process.env.CAL_EVENT_TYPE_ID || 0);
 
   // Genuine Cal.com live booking when configured + live slot selected
-  if (calKey && calEventId && data.slotStart) {
+  if (data.slotStart) {
+    if (!calKey || !calEventId) return json({ ok: false, error: "Calendar unavailable. Please refresh." }, 503);
     try {
       const res = await fetch("https://api.cal.com/v2/bookings", {
         method: "POST",
+        signal: AbortSignal.timeout(12000),
         headers: {
           Authorization: `Bearer ${calKey}`,
-          "cal-api-version": "2024-08-13",
+          "cal-api-version": "2026-02-25",
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -107,23 +109,32 @@ export async function POST(req: Request) {
         }),
       });
 
-      if (res.ok) {
-        const result = (await res.json()) as {
-          data?: { uid?: string; meetingUrl?: string; start?: string };
-        };
-        rememberSubmission(data.submissionId);
-        return json({
-          ok: true,
-          mode: "cal_confirmed",
-          timezone: data.timezone,
-          start: result.data?.start ?? data.slotStart,
-          meetingUrl: result.data?.meetingUrl ?? null,
-        });
+      if (res.status === 409 || res.status === 400) {
+        return json({ ok: false, error: "This time could not be booked. Please review the available times." }, 409);
       }
+      if (!res.ok) throw new Error("Calendar unavailable");
+      const result = await res.json();
+      const booking = result.data;
+      if (result.status !== "success" || !booking?.uid || Date.parse(booking.start) !== Date.parse(data.slotStart)) {
+        throw new Error("Unverified booking");
+      }
+      if (booking.status !== "accepted" && booking.status !== "pending") {
+        throw new Error("Unexpected booking status");
+      }
+      rememberSubmission(data.submissionId);
+      const safeLink = (url: unknown) => typeof url === "string" && url.startsWith("https://") ? url : null;
+      return json({
+        ok: true,
+        mode: booking.status === "accepted" ? "cal_confirmed" : "request_received",
+        timezone: data.timezone,
+        start: booking.start,
+        meetingUrl: booking.status === "accepted" ? safeLink(booking.meetingUrl) : null,
+        rescheduleUrl: safeLink(booking.rescheduleUrl),
+        cancelUrl: safeLink(booking.cancelUrl),
+      });
     } catch {
-      return json({ ok: false, error: "Could not confirm calendar slot. Please try another time." }, 502);
+      return json({ ok: false, error: "We could not verify the booking. Check your inbox before trying again." }, 502);
     }
-    return json({ ok: false, error: "Selected slot is no longer available. Please pick another time." }, 409);
   }
 
   // Honest inquiry-backed scheduling request when live calendar API is unconfigured

@@ -23,7 +23,8 @@ const SECTIONS = [
   {
     h: "2. Personal information we collect",
     body: [
-      "We collect only the information you voluntarily submit through the inquiry form: your full name, email address, selected area of interest and message, plus an optional company or society name and phone number.",
+      "The inquiry form collects your full name, email address, selected area of interest and message, plus an optional company or society name and phone number.",
+      "If you request a discovery call, we use your name, email, selected time or preference, timezone and any optional note to arrange it. When live scheduling is enabled, we share these details with Cal.com to process the booking. External calendar links open the provider’s own site.",
       "To prevent automated spam, the form also checks a hidden anti-spam field and the time taken to complete the form. These checks are used solely to filter automated submissions and are not stored as personal profiles.",
     ],
   },

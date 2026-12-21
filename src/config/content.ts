@@ -1,7 +1,6 @@
 /**
  * Long-form content that is reused across the landing page and dedicated routes.
- * Copy reflects ACTUAL company/product status: the society platform is in development and
- * accepting pilot interest; immersive 3D projects are taken on inquiry. No pricing,
+ * Mindlooms Property is available for demos and guided onboarding. Immersive 3D projects are taken on inquiry. No pricing,
  * delivery guarantees, client names or statistics appear here (none are confirmed).
  */
 
@@ -19,12 +18,12 @@ export const principles = [
     text: "Automation goes where it removes repetitive work or errors. People stay in control of the decisions that matter.",
   },
   {
-    title: "Premium digital craftsmanship",
+    title: "Design in the details",
     text: "Typography, motion and interaction are designed deliberately, then tested on real devices, including mid-range Android phones.",
   },
   {
     title: "Business-oriented problem solving",
-    text: "We start from the outcome: more qualified enquiries, less operational friction and clearer decisions, rather than from the technology.",
+    text: "We ask where enquiries fall through, which tasks slow people down and what would help them decide.",
   },
   {
     title: "Scalable architecture",
@@ -46,20 +45,20 @@ export const processSteps = [
   {
     n: "01",
     title: "Discover",
-    text: "Understand the business, its users, objectives and underlying problems before any solution is drawn.",
+    text: "We trace one task from start to finish with the people who do it. Where do they wait, repeat work or lose information?",
     gets: ["Shared definition of the problem", "Users, constraints and success measures", "Clear recommendation on scope"],
   },
   {
     n: "02",
     title: "Design & Engineer",
-    text: "Design and develop the appropriate software product or digital experience with reliable, maintainable architecture.",
-    gets: ["Information architecture and visual direction", "Production-quality engineering & automation", "Documentation for long-term ownership"],
+    text: "We map the screens, connect them to the data and build a working flow you can try.",
+    gets: ["Information architecture and visual direction", "Working software and automation", "Documentation for long-term ownership"],
   },
   {
     n: "03",
     title: "Refine & Evolve",
-    text: "Test, improve and evolve the solution based on real-world requirements, performance checks and user feedback.",
-    gets: ["Performance, accessibility and device checks", "Usability improvements acted upon", "Roadmap that follows what you learn"],
+    text: "We watch people use the product, check it across devices and use what we learn to plan the next release.",
+    gets: ["Performance, accessibility and device checks", "Fixes based on user feedback", "Roadmap that follows what you learn"],
   },
 ] as const;
 

@@ -17,7 +17,7 @@ const ROLES = [
   { who: "Property managers", d: "Run several communities with consistent workflows, vendor tracking and committee-ready reporting." },
   { who: "Real estate developers", d: "Carry a project from handover into day-to-day management, including redevelopment projects and new societies." },
   { who: "Security staff", d: "Guided visitor and gate workflows, alerts and incident records that replace paper registers and phone calls." },
-  { who: "Residents", d: "Raise a request, approve a visitor, pay dues and read notices from one app — and see what happened next." },
+  { who: "Residents", d: "Raise a request, approve a visitor, pay dues and read notices from one app and see what happened next." },
 ];
 
 export default function SocietyManagementPage() {

@@ -32,7 +32,7 @@ npm run start               # starts Next.js production server (default port 300
 ## Verification After Deploy
 
 1. `GET /api/health` returns `200 { "ok": true }`.
-2. `GET /` returns `200` with **BEYOND INFINITY** intro on first visit and Mineral & Copper styling.
+2. `GET /` returns `200` with **Optical Origin** intro on first visit and Mineral & Copper styling.
 3. `POST /api/contact` with valid payload delivers via the configured `CONTACT_PROVIDER`.
 4. `GET /robots.txt` and `GET /sitemap.xml` reference `NEXT_PUBLIC_SITE_URL`.
 

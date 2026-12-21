@@ -46,3 +46,9 @@ All visual tokens are centralized in `src/app/globals.css` (`@theme` and `:root`
 - **Spacing**: 4px base grid; section vertical rhythm `clamp(3.5rem, 6vw + 1.5rem, 8.5rem)`.
 - **Radii**: `4px` (`xs`), `8px` (`sm`), `12px` (`md`), `16px` (`lg`).
 - **Buttons**: `.btn-primary` (`#111111` bg / `#FFFFFF` text on light; `#FAF9F6` bg / `#111111` text on dark), `.btn-secondary` (outlined), `.btn-quiet` (inline link action). Minimum `44×44px` touch target.
+
+## Homepage composition
+
+Centre the hero over the full-height Liquid Light field. A radial mask protects the headline and actions. Use a two-line headline on wide screens and three lines on phones. Round the primary navigation and hero actions. Apply translucent surfaces to the navigation and secondary action. The dark product preview and technology strip sit inside the Hero area.
+
+The process sits on porcelain with a copper progress rule, mineral review marks and an exploded diagram for each stage. The dark footer shows the approved Mumbai office and the original full lockup. Keep the animated and resting silhouettes at 592 by 93. Cap the desktop lockup at 68% of its container and 54rem. Phones use 88%. The white SVG is the resting state.

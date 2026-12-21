@@ -1,5 +1,37 @@
 # Performance Report
 
+## Motion revision, 21 December 2026
+
+One local production Lighthouse mobile simulation measured performance 68, accessibility 100, SEO 100, LCP 5.4 seconds, total blocking time 390 ms and CLS 0. The previous run measured performance 72, LCP 2.37 seconds and blocking time 1144 ms. LCP regressed in this single sample while blocking time improved. Real-device profiling is needed.
+
+Instrumented hero draw submission measured a median 16.6 ms and p95 17.6 ms at 390×844 and median 16.7 ms and p95 17.7 ms at 1280×720. These are CPU submission intervals in local Chromium, not GPU presentation timings. Draws stopped offscreen and resumed after context recovery.
+
+
+## Liquid Light, 21 December 2026
+
+Local production homepage, Chromium and Lighthouse 13.9.1 mobile simulation on Windows. One valid run per version, with the same Lighthouse defaults and categories. The first post-change trace failed with NO_NAVSTART and was discarded. Use these results as lab comparisons only. A field INP measurement and sustained device performance remain unverified.
+
+| Measure | Original | Liquid Light |
+| --- | ---: | ---: |
+| Lighthouse performance | 56 | 72 |
+| Accessibility / SEO | 100 / 100 | 100 / 100 |
+| Largest contentful paint | 6.01 s | 2.37 s |
+| First contentful paint | 0.92 s | 1.08 s |
+| Total blocking time | 935 ms | 1,144 ms |
+| Speed index | 3.75 s | 4.55 s |
+| Layout shift | 0 | 0 |
+| JS encoded bytes observed at hero capture | 521,972 | 277,572 |
+
+The JS row sums resource timing entries with .js URLs at the hero capture. It excludes later scroll-triggered requests and is not a full bundle size. The responsive WebP stills are 114,862 and 51,836 bytes. The new hero does not need the Three.js runtime to start. The architecture still loads its existing engine.
+
+Blocking time and speed index regressed in this sample. The two longest simulated tasks (699 and 495 ms) were attributed to a shared chunk containing GSAP and ScrollTrigger. Attribution alone does not isolate a specific callback. Profile that chunk and initial layout before extending section animation.
+
+### Interaction sampling
+
+With no video recorder attached, Playwright instrumented hero draw calls for approximately 2.2 seconds per viewport. Each sample covered 132 intervals. At 1280×720 the median was 16.5 ms and p95 was 24 ms. At 390×844 the median was 16.5 ms and p95 was 17.4 ms. Neither sample had intervals over 34 ms. These are CPU submission intervals around 60 Hz, not GPU presentation timings. JS heap reports were coarsely rounded and cannot establish memory growth. Pausing and scrolling away both stopped shader draws. Context restoration resumed them.
+
+## Earlier release measurements
+
 **Environment**: Local Windows production build (`next build` + `next start -p 3002`), Node `v24.21.0`, Next.js `16.4.6` (Turbopack). Lab measurements only; field Core Web Vitals require production RUM.
 
 ## 1. Lighthouse Audits (`lighthouse 13.9.1`)

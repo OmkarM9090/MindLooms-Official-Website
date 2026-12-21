@@ -73,7 +73,7 @@ export function Philosophy() {
             </p>
             <p className="lead mt-10">
               Mindlooms brings engineering, intelligence and creative design together to solve meaningful business
-              problems — through products we build ourselves and experiences we craft for ambitious businesses.
+              problems through products we build ourselves and experiences we craft for ambitious businesses.
             </p>
 
             <div className="mt-14">

@@ -1,0 +1,71 @@
+.showcase { margin-top: clamp(1.5rem, 4vw, 3.25rem); }
+.controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(.5rem, 3vw, 3rem);
+}
+.controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  position: relative;
+  flex: 1;
+  min-height: 3.5rem;
+  font-weight: 550;
+  font-size: clamp(.8125rem, 1.35vw, 1.125rem);
+  color: var(--c-text-secondary);
+  border-bottom: 1px solid var(--c-border-strong);
+  cursor: pointer;
+}
+.controls button:hover, .controls button[aria-pressed=true] { color: var(--c-text); }
+.controls button[aria-pressed=true] { border-color: var(--c-accent); }
+.showcase[data-playing=false] .controls [aria-pressed=true] [data-timer] { transform: scaleX(1); }
+.controls span:first-child { color: var(--c-accent); }
+.controls [data-timer] {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--c-accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.controls .auto {
+  flex: none;
+  gap: .45rem;
+  min-height: 44px;
+  padding-inline: .625rem;
+  font-size: .8rem;
+  border: none;
+}
+.controls .auto::before {
+  content: "";
+  width: .56rem;
+  height: .56rem;
+  border-radius: 50%;
+  border: 1px solid;
+}
+.controls .auto[aria-pressed=true]::before {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-accent) 16%, transparent);
+}
+.panels { display: grid; gap: 2rem; margin-top: 1.5rem; }
+.panels > li {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  padding-block: 1rem;
+}
+.showcase[data-enhanced=true] .panels { touch-action: pan-y pinch-zoom; }
+.showcase[data-enhanced=true] .panels > li { grid-area: 1 / 1; }
+.showcase[data-enhanced=true] .panels > li:not([data-current]) { visibility: hidden; }
+@media (min-width: 48rem) {
+  .panels > li { grid-template-columns: 1fr 1.15fr; gap: 6%; }
+}
+@media (max-width: 39.999rem) {
+  .controls { gap: .4rem; }
+  .controls button { font-size: clamp(.7rem, 3.3vw, .875rem); white-space: nowrap; }
+  .controls .auto { padding-inline: .25rem; }
+  .panels { margin-top: .5rem; }
+}

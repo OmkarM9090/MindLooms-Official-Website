@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased, 21 December 2026
+
+- Replaced the hexagonal hero with interactive Liquid Light and responsive WebP fallbacks. Added Optical Origin with the existing watchdog and skip behavior.
+- Replaced process cards with a three-stage diagram and added a responsive chrome signature, confirmed Mumbai address and optional contact icons.
+- Updated Cal.com slot parsing and confirmation checks. Kept appointment requests separate from bookings and added tests for calendar failures.
+- Centred Liquid Light behind the copy on all viewports, slowed Optical Origin and added magnetic actions for desktop pointers. The smaller footer logo now follows the mouse and still plays on touch.
+- Added automatic product and process showcases with swipe support, a technology strip and static reduced-motion layouts.
+- Made Playwright use E2E_BASE_URL for both health checks and browser navigation.
+
 All notable changes to the Mindlooms corporate website are documented in this file.
 
 ## [2.4.0] — Signature Creative Experience & Interactive Motion Engineering

@@ -31,3 +31,7 @@ export const LOGO_PALETTE = {
 } as const;
 
 export type LogoVariant = keyof typeof LOGO_PALETTE;
+
+// Centre line for illumination only. Always clipped to the official connected double-o.
+export const INFINITY_TRACK =
+  "M427 31 C405 31 406 61 427 61 C441 61 451 31 467 31 C488 31 488 61 467 61 C451 61 441 31 427 31Z";

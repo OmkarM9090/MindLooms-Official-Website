@@ -9,7 +9,7 @@ import { site } from "@/config/site";
 export const metadata = pageMetadata({
   title: "Immersive 3D websites for real estate",
   description:
-    "Mindlooms designs and builds interactive 3D websites, virtual property tours and WebGL real estate experiences for developers and ambitious businesses — with fast, accessible fallbacks.",
+    "Mindlooms designs and builds interactive 3D websites, virtual property tours and WebGL real estate experiences for developers and ambitious businesses, with fast, accessible fallbacks.",
   path: "/experiences",
 });
 
@@ -21,12 +21,12 @@ const CAPABILITIES = [
   { t: "WebGL-powered experiences", d: "Purpose-built real-time graphics, used only where they add value." },
   { t: "Premium corporate websites", d: "Editorial, fast, accessible sites that present the business with authority." },
   { t: "Conversion-focused digital experiences", d: "Journeys that end in a clear next step: a visit, a brochure, a conversation." },
-  { t: "Integrations and lead generation", d: "Enquiries delivered to your CRM, inbox or automation — with spam and privacy handled." },
+  { t: "Integrations and lead generation", d: "Enquiries delivered to your CRM, inbox or automation tools, with spam protection." },
 ];
 
 const PRACTICES = [
   { t: "Static fallbacks", d: "If WebGL is unavailable, the experience degrades to a clear, illustrated version with the same content." },
-  { t: "Reduced motion respected", d: "Visitors who prefer less motion get calm, readable pages — nothing essential depends on animation." },
+  { t: "Reduced motion respected", d: "Visitors can read and use the site with reduced motion." },
   { t: "Designed for mid-range phones", d: "Heavy scenes are simplified or replaced on small devices. Performance is a design constraint, not an afterthought." },
   { t: "Content stays readable", d: "Essential text and calls to action live in the page, never only inside a canvas." },
 ];
@@ -50,7 +50,7 @@ export default function ExperiencesPage() {
       <PageHero
         eyebrow="Immersive digital experiences"
         title="Websites that people walk through."
-        lead="Mindlooms creates premium interactive 3D websites for real estate developers and ambitious businesses — designed to improve how you present, explain and win interest."
+        lead="Give prospective buyers a way to explore the building, compare views and ask about a property before their first visit."
       >
         <ButtonLink href="/contact?interest=immersive-3d">Discuss your project</ButtonLink>
         <ButtonLink href="/#experiences" variant="secondary" arrow={false}>

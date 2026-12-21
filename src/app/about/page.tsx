@@ -31,8 +31,8 @@ export default function AboutPage() {
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])} />
       <PageHero
         eyebrow="About Mindlooms"
-        title="Engineering, intelligence and design — woven together."
-        lead="Mindlooms is an India-origin technology, AI and creative innovation company. We solve real business problems through engineering, design and technology, rather than simply selling development hours."
+        title="Engineering, intelligence and design."
+        lead="Based in Mumbai, we design software products, automate routine work and build interactive 3D websites."
       />
 
       <section data-theme="white" aria-labelledby="name-title" className="section">

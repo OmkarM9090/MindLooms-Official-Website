@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { LazyMotion, m, AnimatePresence } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LazyMotion, m, AnimatePresence, MotionConfig } from "motion/react";
 import { ArrowLeft, ArrowRight, Calendar, Check, Clock, ExternalLink, Globe, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -17,7 +17,7 @@ type LiveSlot = {
 
 type AvailabilityState = {
   loaded: boolean;
-  mode: "cal_api" | "external_url" | "inquiry_request";
+  mode: "cal_api" | "external_url" | "unavailable" | "inquiry_request";
   bookingUrl: string | null;
   slots: LiveSlot[];
 };
@@ -40,6 +40,8 @@ type ConfirmationState = {
   timezone: string;
   whenLabel: string;
   meetingUrl?: string | null;
+  cancelUrl?: string | null;
+  rescheduleUrl?: string | null;
 };
 
 /**
@@ -48,7 +50,11 @@ type ConfirmationState = {
  * Uses genuine Cal.com slots when configured, NEXT_PUBLIC_BOOKING_URL when provided,
  * or honest inquiry-backed scheduling without ever fabricating fake calendar availability.
  */
-export function MeetingPortal() {
+export function MeetingPortal({ calendar }: { calendar: boolean }) {
+  const title = calendar ? "Book a discovery call" : "Request a discovery call";
+  const card = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [reload, setReload] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const startedAt = useRef<number>(0);
   const submissionId = useRef<string>("");
@@ -76,23 +82,24 @@ export function MeetingPortal() {
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmationState | null>(null);
 
-  const timezones = useMemo(() => {
-    try {
-      const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (local && !TIMEZONE_OPTIONS.includes(local as (typeof TIMEZONE_OPTIONS)[number])) {
-        return ["Asia/Kolkata", local, ...TIMEZONE_OPTIONS.slice(1)];
-      }
-    } catch {
-      /* ignore */
-    }
-    return [...TIMEZONE_OPTIONS];
-  }, []);
+  const [local, setLocal] = useState("");
+  const timezones = Array.from(new Set([...TIMEZONE_OPTIONS, local].filter(Boolean)));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
+      const sheet = panel.current;
+      if (sheet && card.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const from = card.current.getBoundingClientRect();
+        const to = sheet.getBoundingClientRect();
+        const start = matchMedia("(max-width: 639px)").matches
+          ? "translateY(100%)"
+          : `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+        sheet.animate([{ transform: start, opacity: .65 }, { transform: "none", opacity: 1 }],
+          { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" });
+      }
       startedAt.current = Date.now();
       submissionId.current = crypto.randomUUID();
     } else if (!open && dialog.open) {
@@ -106,23 +113,30 @@ export function MeetingPortal() {
 
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
-    fetch(`/api/booking/availability?tz=${encodeURIComponent(timezone)}`)
-      .then((r) => r.json())
+    const controller = new AbortController();
+    fetch(`/api/booking/availability?tz=${encodeURIComponent(timezone)}`, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
       .then((d: { mode: AvailabilityState["mode"]; bookingUrl: string | null; slots: LiveSlot[] }) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         setAvail({ loaded: true, mode: d.mode, bookingUrl: d.bookingUrl, slots: d.slots || [] });
-        if (d.slots?.length && !selectedSlot) {
-          setSelectedSlot(d.slots[0]);
-        }
+        setSelectedSlot(d.slots?.[0] ?? null);
       })
       .catch(() => {
-        if (!cancelled) setAvail((prev) => ({ ...prev, loaded: true }));
+        if (!controller.signal.aborted) setAvail({ loaded: true, mode: "unavailable", slots: [], bookingUrl: null });
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, timezone, selectedSlot]);
+    return () => controller.abort();
+  }, [open, timezone, reload]);
+
+  const refresh = () => {
+    setSelectedSlot(null);
+    setAvail({ loaded: false, mode: "inquiry_request", slots: [], bookingUrl: null });
+    setReload(n => n + 1);
+  };
+
+  const requestOnly = avail.mode === "inquiry_request";
 
   const whenLabel =
     avail.mode === "cal_api" && selectedSlot
@@ -130,6 +144,10 @@ export function MeetingPortal() {
       : `${dayWindow} · ${timeWindow}`;
 
   const resetPortal = () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+    setLocal(zone);
+    setTimezone(zone);
+    refresh();
     setStep(1);
     setError(null);
     setConfirmed(null);
@@ -149,6 +167,8 @@ export function MeetingPortal() {
       return;
     }
 
+    if (!requestOnly && !selectedSlot) return;
+    const id = submissionId.current;
     setSubmitting(true);
     try {
       const res = await fetch("/api/booking", {
@@ -171,8 +191,15 @@ export function MeetingPortal() {
         error?: string;
         mode?: "cal_confirmed" | "request_received";
         meetingUrl?: string | null;
+        cancelUrl?: string | null;
+        rescheduleUrl?: string | null;
       };
+      if (id !== submissionId.current) return;
       if (!res.ok || !json.ok) {
+        if (res.status === 409 && selectedSlot) {
+          setStep(1);
+          refresh();
+        }
         setError(json.error || "Could not complete your request. Please try again.");
         return;
       }
@@ -183,10 +210,12 @@ export function MeetingPortal() {
         timezone,
         whenLabel,
         meetingUrl: json.meetingUrl,
+        rescheduleUrl: json.rescheduleUrl,
+        cancelUrl: json.cancelUrl,
       });
       setStep(3);
     } catch {
-      setError("Network issue while connecting. Please try again.");
+      if (id === submissionId.current) setError("Network issue while connecting. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -195,16 +224,15 @@ export function MeetingPortal() {
   return (
     <>
       {/* Entry card integrated cleanly inside ContactSection */}
-      <div className="mb-8 rounded-lg border border-line bg-surface p-5 shadow-raise sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div ref={card} className="mb-6 border-y border-line-strong py-6">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <p className="mono-label flex items-center gap-2 text-copper-dark">
               <Calendar size={14} aria-hidden="true" />
               Discovery call
             </p>
-            <h3 className="mt-2 font-display text-h4 font-semibold">Book a discovery call</h3>
-            <p className="mt-1.5 text-[0.9375rem] text-muted">
-              Let&rsquo;s discuss what you&rsquo;re building and explore the right way forward.
+            <p className="mt-2 max-w-[32ch] text-fg-secondary">
+              {calendar ? "Choose a time to talk through your project." : "Send a time preference. We’ll arrange the call by email."}
             </p>
             <p className="mono-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.75rem] text-muted">
               <span className="inline-flex items-center gap-1">
@@ -213,7 +241,7 @@ export function MeetingPortal() {
               <span className="inline-flex items-center gap-1">
                 <Video size={12} aria-hidden="true" /> Google Meet
               </span>
-              <span>Complimentary introductory call</span>
+
             </p>
           </div>
 
@@ -227,7 +255,7 @@ export function MeetingPortal() {
             }}
             className="w-full shrink-0 sm:w-auto"
           >
-            Book a discovery call
+            {title}
           </Button>
         </div>
       </div>
@@ -235,20 +263,17 @@ export function MeetingPortal() {
       {/* Portal Dialog (Desktop centered modal / Mobile bottom sheet) */}
       <dialog
         ref={dialogRef}
-        aria-label="Book a discovery call"
+        aria-label={title}
         onClose={() => setOpen(false)}
         onClick={(e) => {
           if (e.target === dialogRef.current) setOpen(false);
         }}
         className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 open:flex open:items-end open:justify-center sm:open:items-center sm:open:p-6 backdrop:bg-ink/45 backdrop:backdrop-blur-[2px]"
       >
+        <MotionConfig reducedMotion="user">
         <LazyMotion features={loadFeatures}>
-          <m.div
-            initial={{ opacity: 0, y: 28, scale: 0.98 }}
-            animate={open ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            data-theme="white"
-            className="relative w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-2xl border border-line bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-float sm:rounded-lg sm:p-7"
+          <div ref={panel} data-theme="white"
+            className="relative origin-top-left w-full max-w-lg max-h-[88dvh] overscroll-contain overflow-y-auto rounded-t-2xl border border-line bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-float sm:rounded-lg sm:p-7"
           >
             {/* Mobile bottom-sheet handle */}
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
@@ -256,7 +281,7 @@ export function MeetingPortal() {
             <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
               <div>
                 <p className="mono-label text-copper-dark">30 min · Google Meet · Introductory call</p>
-                <h3 className="mt-1 font-display text-h3 font-semibold">The Meeting Portal</h3>
+                <h3 className="mt-1 font-display text-h3 font-semibold">{title}</h3>
               </div>
               <button
                 type="button"
@@ -279,7 +304,7 @@ export function MeetingPortal() {
                   className="pt-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="mono-label text-muted">Step 1 of 2 · Choose a time</span>
+                    <span className="mono-label text-muted">{requestOnly ? "Your preference" : "Availability"}</span>
                     <label className="inline-flex items-center gap-1.5 text-[0.8125rem] text-muted">
                       <Globe size={13} aria-hidden="true" />
                       <span className="sr-only">Timezone</span>
@@ -287,9 +312,10 @@ export function MeetingPortal() {
                         value={timezone}
                         onChange={(e) => {
                           setTimezone(e.target.value);
-                          setSelectedSlot(null);
+                          setError(null);
+                          refresh();
                         }}
-                        className="rounded-xs border border-line bg-surface px-2 py-1 text-[0.8125rem] text-fg focus-visible:outline-2 focus-visible:outline-fg"
+                        className="min-h-11 max-w-[13rem] rounded-xs border border-line bg-surface px-2 py-1 text-[0.8125rem] text-fg focus-visible:outline-2 focus-visible:outline-fg"
                       >
                         {timezones.map((tz) => (
                           <option key={tz} value={tz}>
@@ -300,9 +326,15 @@ export function MeetingPortal() {
                     </label>
                   </div>
 
+                  {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
                   {!avail.loaded ? (
                     <p className="mt-6 text-[0.9375rem] text-muted">Checking calendar availability…</p>
-                  ) : avail.mode === "cal_api" && avail.slots.length > 0 ? (
+                  ) : avail.mode === "unavailable" || (avail.mode === "cal_api" && !avail.slots.length) ? (
+                    <div className="mt-5 space-y-4">
+                      <p role="status">{avail.mode === "cal_api" ? "No openings in the next seven days." : "Calendar unavailable."} You can also use the inquiry form.</p>
+                      <Button type="button" onClick={() => { setError(null); refresh(); }}>Check again</Button>
+                    </div>
+                  ) : avail.mode === "cal_api" ? (
                     <div className="mt-5 space-y-4">
                       <div className="rounded-md border border-copper-soft/50 bg-surface p-4">
                         <p className="mono-label text-copper-dark">Next available</p>
@@ -317,21 +349,21 @@ export function MeetingPortal() {
                           }}
                           className="btn btn-primary mt-3 min-h-11 w-full sm:w-auto"
                         >
-                          Book this time <ArrowRight size={16} aria-hidden="true" />
+                          Choose this time <ArrowRight size={16} aria-hidden="true" />
                         </button>
                       </div>
 
-                      <div>
+                      {avail.slots.length > 1 && <div>
                         <p className="mono-label text-muted">Or pick another time</p>
-                        <div className="mt-2.5 grid grid-cols-2 gap-2">
-                          {avail.slots.slice(0, 6).map((slot) => {
+                        <div className="mt-2.5 grid max-h-52 grid-cols-2 gap-2 overflow-auto p-1">
+                          {avail.slots.slice(1).map((slot) => {
                             const active = selectedSlot?.start === slot.start;
                             return (
                               <button
                                 key={slot.start}
                                 type="button"
                                 aria-pressed={active}
-                                onClick={() => setSelectedSlot(slot)}
+                                onClick={() => { setSelectedSlot(slot); setStep(2); }}
                                 className={cn(
                                   "min-h-11 rounded-sm border px-3 py-2 text-left text-[0.8125rem] transition-colors",
                                   active ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-line-strong",
@@ -343,7 +375,7 @@ export function MeetingPortal() {
                             );
                           })}
                         </div>
-                      </div>
+                      </div>}
                     </div>
                   ) : avail.mode === "external_url" && avail.bookingUrl ? (
                     <div className="mt-5 rounded-md border border-line bg-surface p-4">
@@ -362,8 +394,7 @@ export function MeetingPortal() {
                   ) : (
                     <div className="mt-5 space-y-4">
                       <p className="rounded-sm bg-surface-2 px-3 py-2 text-[0.8125rem] text-muted">
-                        Direct calendar sync is awaiting configuration. Choose a preferred window below and we will
-                        confirm your Google Meet invite by email.
+                        This is a request. We’ll agree on the exact time by email.
                       </p>
 
                       <div>
@@ -412,8 +443,8 @@ export function MeetingPortal() {
                     </div>
                   )}
 
-                  {!(avail.mode === "external_url" && avail.bookingUrl) && (
-                    <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
+                  {avail.loaded && requestOnly && (
+                    <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
                       <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                         Cancel
                       </Button>
@@ -500,12 +531,12 @@ export function MeetingPortal() {
                     .
                   </p>
 
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
-                    <Button type="button" variant="secondary" arrow={false} onClick={() => setStep(1)}>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 max-sm:[&>button]:px-3 border-t border-line pt-4">
+                    <Button type="button" variant="secondary" disabled={submitting} arrow={false} onClick={() => { setError(null); setStep(1); }}>
                       <ArrowLeft size={16} aria-hidden="true" /> Back
                     </Button>
                     <Button type="submit" variant="primary" loading={submitting}>
-                      {submitting ? "Confirming…" : "Confirm call"}
+                      {submitting ? "Sending…" : requestOnly ? "Send request" : "Confirm call"}
                     </Button>
                   </div>
                 </m.form>
@@ -560,10 +591,13 @@ export function MeetingPortal() {
                         Open meeting link <ExternalLink size={16} aria-hidden="true" />
                       </a>
                     )}
-                    <p className="mt-4 text-[0.8125rem] text-muted">
+                    {[["Reschedule", confirmed.rescheduleUrl], ["Cancel booking", confirmed.cancelUrl]].map(([label, href]) =>
+                      href && <a key={label} href={href} className="mr-4 inline-flex min-h-11 items-center underline" target="_blank" rel="noopener noreferrer">{label}</a>
+                    )}
+                    <p className="mt-4 break-words text-[0.8125rem] text-muted">
                       {confirmed.mode === "cal_confirmed"
-                        ? `A calendar invite has been sent to ${confirmed.email}.`
-                        : `We will confirm the exact calendar invite to ${confirmed.email} shortly.`}
+                        ? `Check for your calendar invite at ${confirmed.email}.`
+                        : `We’ll contact you at ${confirmed.email} to agree on a time.`}
                     </p>
                   </div>
 
@@ -575,8 +609,9 @@ export function MeetingPortal() {
                 </m.div>
               )}
             </AnimatePresence>
-          </m.div>
+          </div>
         </LazyMotion>
+        </MotionConfig>
       </dialog>
     </>
   );

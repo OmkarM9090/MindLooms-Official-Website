@@ -1,0 +1,14 @@
+.drawing {
+  width: 100%;
+  overflow: visible;
+}
+.drawing[data-step="0"] .layer:nth-last-child(3) { translate: 9px 18px; }
+.drawing[data-step="0"] .layer:nth-last-child(2) { translate: -25px 0; }
+.drawing[data-step="0"] .layer:last-child { translate: 14px -16px; }
+.drawing[data-step="2"] .layer:nth-last-child(3) { translate: 0 -20px; }
+.drawing[data-step="2"] .layer:last-child { translate: 0 20px; }
+.notes, .system, .check { transition: opacity .4s, transform .5s var(--ease-loom); }
+.notes, .check, .drawing[data-step="0"] .system { opacity: 0; }
+.check { transform: scale(.3); }
+.drawing[data-step="0"] .notes,
+.drawing[data-step="2"] .check { opacity: 1; transform: scale(1); }

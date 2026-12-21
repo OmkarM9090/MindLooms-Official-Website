@@ -438,7 +438,7 @@ p {
 }
 
 /* ==========================================================================
-   SIGNATURE: Intelligence Loom intro + hero entrance (always with failsafes)
+   SIGNATURE: Optical Origin intro + hero entrance (always with failsafes)
    ========================================================================== */
 
 .intro {
@@ -500,4 +500,80 @@ html.motion-ok [data-hero] {
     scroll-behavior: auto !important;
   }
 }
+}
+
+/* The optical field shares its coordinates with the entire hero. */
+.liquid-field {
+  background: url(/liquid-still.webp) center / 100% 100% no-repeat;
+  mask-image: radial-gradient(ellipse 53% 55% at center, #0001 15%, #0002 50%, #0004 65%, #000d 96%);
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 6rem;
+  background: linear-gradient(white, rgb(255 255 255 / .78) 42%, transparent);
+  pointer-events: none;
+}
+.home-hero #hero-title {
+  max-width: 10em;
+  font-size: clamp(3.75rem, min(7.65vw, 12.5svh), 7.75rem);
+  line-height: .99;
+  letter-spacing: -.065em;
+}
+.home-hero .eyebrow {
+  color: var(--color-copper-dark);
+  padding: .45rem .9rem;
+  background: rgb(255 255 255 / .8);
+  border: 1px solid var(--c-border);
+  border-radius: 2rem;
+}
+.home-hero .eyebrow::before {
+  width: .44rem;
+  height: .44rem;
+  border-radius: 50%;
+  background: var(--color-copper);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-copper) 12%, transparent);
+}
+.home-hero .btn, header .btn {
+  border-radius: 999px;
+  transition: background-color .28s, box-shadow .28s, border-color .28s;
+}
+.home-hero .btn { min-height: 3.25rem; padding-inline: 1.5rem; }
+.home-hero .btn-secondary, header:not([data-scrolled=true]) nav[aria-label=Primary] {
+  background: rgb(255 255 255 / .78);
+  border: 1px solid rgb(17 17 17 / .13);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 16px rgb(41 43 40 / .04), inset 0 1px 1px white;
+}
+header nav[aria-label=Primary] {
+  border-radius: 2rem;
+  border: 1px solid transparent;
+  padding: .125rem .5rem;
+}
+@media (hover:hover) {
+  .home-hero .btn-primary:hover, header .btn-primary:hover {
+    box-shadow: 0 10px 25px rgb(133 70 43 / .2), inset 0 -2px 5px var(--color-copper-dark);
+  }
+  .home-hero .btn-secondary:hover { background: white; border-color: var(--color-copper-soft); }
+  .home-hero .btn-secondary:hover svg { transform: translateY(3px); }
+}
+@media (max-width: 63.999rem) {
+  .liquid-field {
+    background-image: url(/liquid-phone.webp);
+    mask-image: radial-gradient(ellipse 67% 46% at center, #0001 10%, #0002 56%, #0004 70%, #000d 100%);
+  }
+}
+@media (max-width: 47.999rem) {
+  .home-hero #hero-title { font-size: clamp(2.65rem, 13.9vw, 5rem); max-width: 6.2em; }
+  .home-hero .btn { min-height: 3rem; width: min(100%, 15.25rem); }
+  .home-hero .wrap { padding-block: 5.5rem 4.5rem; }
+}
+@media (max-height: 36rem) {
+  .home-hero .wrap { padding-block: 4.6rem 1.25rem; }
+  .home-hero #hero-title { font-size: clamp(2rem, min(12svh, 13vw), 3.5rem); margin-top: .75rem; }
+  .home-hero .lead, .home-hero .lead + div { margin-top: .875rem; }
+  .home-hero .lead { font-size: .95rem; }
+  .home-hero .btn { min-height: 2.75rem; }
 }

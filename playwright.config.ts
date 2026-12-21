@@ -9,7 +9,7 @@ export default defineConfig({
   use: { baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000", trace: "retain-on-failure" },
   webServer: {
     command: "npm run start",
-    url: "http://127.0.0.1:3000/api/health",
+    url: new URL("/api/health", process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000").href,
     reuseExistingServer: true,
     timeout: 60_000,
   },

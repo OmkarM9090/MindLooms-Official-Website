@@ -109,7 +109,7 @@ export function TechShowcase() {
             </h2>
           </div>
           <p className="lead col-span-12 self-end lg:col-span-4 lg:col-start-9">
-            Most businesses already have the pieces — in spreadsheets, chat threads, registers and disconnected tools.
+            Business records often sit in spreadsheets, chat threads, registers and disconnected tools.
             We connect them into one system that people can actually run the business on.
           </p>
         </div>
